@@ -9619,13 +9619,72 @@ if ('serviceWorker' in navigator) {
       } catch (e) { alert("❌ " + (e.message || e)); }
       review.busy = false; renderReview();
     };
+    /* ---- 🏙️ शहर / नाम की जाँच: मिलते-जुलते शहर (उमरगाँव / उमरगाम), बिना शहर, अधूरे नाम ("श्री" अकेला) ---- */
+    const kV = keyOf(mem, /origin|village|मूल|गाँव|गांव/i), kC = keyOf(mem, /city|शहर/i);
+    const placeParts = r => splitLabel(kD ? r[kD] : "").place.split("-").map(x => x.trim()).filter(Boolean);
+    const cityHin = r => { const p = placeParts(r), cEn = String(kC ? r[kC] || "" : "").trim(), vil = String(kV ? r[kV] || "" : "").trim(); if (p.length >= 2) return p[p.length - 1]; if (p.length === 1 && cEn && !vil) return p[0]; return ""; };
+    const relabelCity = (r, city) => { const sp = splitLabel(kD ? r[kD] : ""), p = placeParts(r), cEn = String(kC ? r[kC] || "" : "").trim(), vil = String(kV ? r[kV] || "" : "").trim(); if (p.length >= 2) p[p.length - 1] = city; else if (p.length === 1 && cEn && !vil) p[0] = city; else p.push(city); return sp.n + " (" + p.join("-") + ")"; };
+    const nameCore = r => splitLabel(kD ? r[kD] : "").n.replace(/श्रीमान|श्रीमती|श्री|जी|स्व\.?/g, "").replace(/[\s.\-]+/g, "");
+    let cityRes = null;
+    const applyLabels = async (items, rowsById) => { let n = 0; for (let i = 0; i < items.length; i += 15) { const rr = await callCrudBackend_({ action: "memberTools", op: "setLabel", items: items.slice(i, i + 15) }); if (!rr || !rr.success) throw new Error((rr && rr.msg) || "सेव नहीं हुआ"); Object.keys(rr.updated || {}).forEach(id => { const row = rowsById[id]; if (row && kD) row[kD] = rr.updated[id]; n++; }); } if (n) changed = true; return n; };
+    const renderCity = () => {
+      const box = m.body.querySelector("#dcCityBox"); if (!box) return;
+      box.innerHTML = '<div style="margin:14px 0 4px;font-weight:700">🏙️ शहर / नाम की जाँच</div><div style="font-size:12.5px;color:#475569;margin-bottom:6px">मिलते-जुलते शहर के नाम (जैसे उमरगाँव / उमरगाम), बिना शहर वाले सदस्य और अधूरे नाम (जैसे सिर्फ़ "श्री") पकड़ता है — निर्देशिका की सूची साफ़ रहती है।</div>';
+      if (!cityRes) { const b = document.createElement("button"); b.type = "button"; b.textContent = "🔎 जाँच करें"; b.style.cssText = "width:auto;border:0;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;color:#fff;background:#7c3aed"; b.onclick = runCity; box.appendChild(b); return; }
+      const btn = (t, bg, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = "width:auto;border:0;border-radius:9px;padding:6px 12px;font-weight:700;cursor:pointer;color:#fff;background:" + bg; b.onclick = fn; return b; };
+      const secT = (t, n) => { const d = document.createElement("div"); d.style.cssText = "margin:10px 0 4px;font-weight:700"; d.innerHTML = t + ' <span style="color:' + (n ? "#b45309" : "#15803d") + '">' + (n ? "(" + n + ")" : "✅ ठीक है") + "</span>"; box.appendChild(d); };
+      /* 1) मिलते-जुलते शहर */
+      secT("🔀 मिलते-जुलते शहर के नाम", cityRes.clusters.length);
+      cityRes.clusters.forEach(cl => {
+        const d = document.createElement("div"); d.style.cssText = "border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px"; let pick = cl.vars[0].name;
+        d.innerHTML = '<div style="color:#64748b;margin-bottom:4px">सही नाम चुनें:</div>';
+        const rows = document.createElement("div"); rows.style.cssText = "display:flex;flex-wrap:wrap;gap:6px"; d.appendChild(rows);
+        cl.vars.forEach((v, i) => { const lb = document.createElement("label"); lb.style.cssText = "display:flex;gap:5px;align-items:center;border:1px solid #cbd5e1;border-radius:8px;padding:4px 9px;cursor:pointer"; const rd = document.createElement("input"); rd.type = "radio"; rd.name = "cl" + cl.vars[0].name; rd.checked = i === 0; rd.style.cssText = "width:auto;margin:0"; rd.onchange = () => { pick = v.name; }; lb.appendChild(rd); lb.appendChild(document.createTextNode(v.name + " (" + v.n + ")")); rows.appendChild(lb); });
+        const go = btn("✔ सब एक करें", "#15803d", async () => {
+          const targets = mem.filter(r => { const c = cityHin(r); return c && c !== pick && cl.vars.some(v => v.name === c); }); if (!targets.length) { renderCity(); return; }
+          if (!confirm(targets.length + " सदस्यों के शहर को “" + pick + "” कर दें?")) return; go.disabled = true;
+          try { const byId = {}; const items = targets.filter(r => String(r[kI] || "").trim()).map(r => { byId[String(r[kI]).trim()] = r; return { id: String(r[kI]).trim(), label: relabelCity(r, pick) }; }); const n = await applyLabels(items, byId); alert("✅ " + n + " सदस्यों का शहर ठीक हो गया"); cityRes = null; runCity(); } catch (e) { alert("❌ " + (e.message || e)); go.disabled = false; }
+        }); go.style.marginTop = "8px"; d.appendChild(go); box.appendChild(d);
+      });
+      /* 2) बिना शहर */
+      secT("🕳️ बिना शहर वाले सदस्य", cityRes.noCity.length);
+      cityRes.noCity.slice(0, 30).forEach(r => {
+        const d = document.createElement("div"); d.style.cssText = "border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"; d.innerHTML = '<div style="flex:1 1 180px;min-width:0"><b>' + esc(r[kI] || "?") + "</b> · " + esc(nm(r)) + "</div>";
+        const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "शहर (Hindi में)"; inp.style.cssText = "flex:1 1 120px;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px";
+        const ok = btn("✔ लगाएँ", "#15803d", async () => { const v = inp.value.trim(); if (!v || !hasDev_(v)) { alert("शहर Hindi में लिखें।"); return; } ok.disabled = true; try { const id = String(r[kI]).trim(); const n = await applyLabels([{ id, label: relabelCity(r, v) }], { [id]: r }); if (n) { cityRes.noCity.splice(cityRes.noCity.indexOf(r), 1); renderCity(); } } catch (e) { alert("❌ " + (e.message || e)); ok.disabled = false; } });
+        d.appendChild(inp); d.appendChild(ok); box.appendChild(d);
+      });
+      if (cityRes.noCity.length > 30) box.insertAdjacentHTML("beforeend", '<div style="font-size:12.5px;color:#64748b">… और ' + (cityRes.noCity.length - 30) + " (पहले ये ठीक करके फिर जाँच दोबारा करें)</div>");
+      /* 3) अधूरे नाम */
+      secT("✂️ अधूरे नाम (जैसे सिर्फ़ “श्री”)", cityRes.shortNames.length);
+      cityRes.shortNames.slice(0, 30).forEach(r => {
+        const d = document.createElement("div"); d.style.cssText = "border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:13px"; d.innerHTML = "<b>" + esc(r[kI] || "?") + '</b> · अभी: <span style="color:#b45309">' + esc(String((kD && r[kD]) || r[kN] || "").trim() || "(खाली)") + "</span> · 📱 " + esc(dig(kM && r[kM]));
+        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;margin-top:6px"; const inp = document.createElement("input"); inp.type = "text"; inp.placeholder = "पूरा नाम (Hindi में)"; inp.style.cssText = "flex:1;min-width:0;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px";
+        const ok = btn("✔ लगाएँ", "#15803d", async () => { const v = inp.value.trim(); if (v.replace(/श्री|जी|\s/g, "").length < 3 || !hasDev_(v)) { alert("पूरा नाम Hindi में लिखें।"); return; } ok.disabled = true; try { const id = String(r[kI]).trim(), sp = splitLabel(kD ? r[kD] : ""); const n = await applyLabels([{ id, label: v + (sp.place ? " (" + sp.place + ")" : "") }], { [id]: r }); if (n) { cityRes.shortNames.splice(cityRes.shortNames.indexOf(r), 1); renderCity(); } } catch (e) { alert("❌ " + (e.message || e)); ok.disabled = false; } });
+        row.appendChild(inp); row.appendChild(ok); d.appendChild(row); box.appendChild(d);
+      });
+      box.appendChild(btn("🔄 दोबारा जाँचें", "#475569", () => { cityRes = null; runCity(); })).style.marginTop = "8px";
+    };
+    /* शहर के दो नाम "मिलते-जुलते" हैं? (चंद्रबिंदु / अनुस्वार हटाकर, 1 अक्षर का फ़र्क़ — जैसे उमरगाँव / उमरगाम) */
+    const nrmC = x => String(x || "").replace(/[ँंः़्\u200c\u200d\s\-.]/g, "").toLowerCase();
+    const levC = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i].concat(Array(n).fill(0))); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; };
+    const simCity = (a, b) => { const x = nrmC(a), y = nrmC(b); if (!x || !y) return false; if (x === y) return true; const L = Math.min(x.length, y.length), dist = levC(x, y); return (L >= 5 && dist <= 1) || (L >= 9 && dist <= 2); };
+    const runCity = () => {
+      const live = mem.filter(r => !rej(r)), cnt = {};
+      live.forEach(r => { const c = cityHin(r); if (c) cnt[c] = (cnt[c] || 0) + 1; });
+      const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]), clusters = [], used = new Set();
+      names.forEach(a => { if (used.has(a)) return; const grp = [a]; used.add(a); names.forEach(b => { if (used.has(b)) return; if (simCity(a, b)) { grp.push(b); used.add(b); } }); if (grp.length > 1) clusters.push({ vars: grp.map(n => ({ name: n, n: cnt[n] })) }); });
+      const noCity = live.filter(r => !blank(r[kN]) && !cityHin(r) && !String(kC ? r[kC] || "" : "").trim());
+      const shortNames = live.filter(r => String(r[kI] || "").trim() && !blank(r[kN]) && nameCore(r).length < 3);
+      cityRes = { clusters, noCity, shortNames }; renderCity();
+    };
     const draw = () => {
       m.body.innerHTML =
         sec("🔁 एक ही मोबाइल कई बार", dups.length, dups.map(k => rowBox("📱 <b>" + esc(k) + "</b><br>" + dupMap[k].map(r => esc(r[kI] || "?") + " · " + esc(nm(r)) + " · " + esc(st(r) || "-")).join("<br>"), "d" + k)).join("")) +
         sec("🕳️ बिना नाम की अधूरी rows", blanks.length, blanks.map(r => rowBox("<b>" + esc(r[kI] || "?") + "</b> · 📱 " + esc(dig(kM && r[kM])) + " · " + esc(st(r) || "-") + (kO && r[kO] ? "<br>" + esc(r[kO]) : ""), "b" + r[kI])).join("")) +
         sec("📵 मोबाइल नहीं / गलत", noMob.length, noMob.slice(0, 40).map(r => rowBox("<b>" + esc(r[kI] || "?") + "</b> · " + esc(nm(r)), "n" + r[kI])).join("")) +
         sec("🔤 Member नाम Hindi में नहीं", eng.length, (eng.length ? '<div style="margin:4px 0"><button type="button" id="dcAll" style="width:auto;border:0;border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer;color:#fff;background:#0369a1">🔤 सबका Hindi नाम बनाएँ</button> <span id="dcProg" style="font-size:12.5px;color:#475569"></span></div>' : "") + eng.slice(0, 80).map(r => rowBox(esc(r[kI]) + " · " + esc(nm(r)), "e" + r[kI])).join("") + (eng.length > 80 ? '<div style="font-size:12.5px;color:#64748b">… और ' + (eng.length - 80) + "</div>" : ""));
-      m.body.insertAdjacentHTML("beforeend", '<div id="dcRevBox"></div>'); renderReview();
+      m.body.insertAdjacentHTML("beforeend", '<div id="dcRevBox"></div><div id="dcCityBox"></div>'); renderReview(); renderCity();
       blanks.forEach(r => { const host = m.body.querySelector('[data-r="' + CSS.escape("b" + r[kI]) + '"] [data-a]'); if (!host || !String(r[kI] || "").trim()) return;
         const b = document.createElement("button"); b.type = "button"; b.textContent = "🗑️ हटाएँ"; b.style.cssText = "width:auto;border:0;border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;color:#fff;background:#b91c1c";
         b.onclick = async () => { if (!confirm(String(r[kI]) + " को Members sheet से हमेशा के लिए हटाएँ?")) return; b.disabled = true;
@@ -10317,6 +10376,11 @@ if ('serviceWorker' in navigator) {
       const cities = Object.keys(groups).sort((x, y) => x === "अन्य" ? 1 : y === "अन्य" ? -1 : x.localeCompare(y, "hi"));
       cities.forEach(c => groups[c].sort((x, y) => x.name.localeCompare(y.name, "hi")));
       const hasG = recs.some(x => x.gotra), hasO = recs.some(x => x.occ), day = new Date().toLocaleDateString("en-GB");
+      /* 🏪 व्यवसाय / फर्म सूची: "व्यवसाय" column के नाम से श्रेणी (ज्वेलर्स, हार्डवेयर, डेरी...). सिर्फ़ Job / नौकरी वाले इसमें नहीं */
+      const BIZ = [["💍 ज्वेलर्स", /ज्वेलर|jewel|सराफ|सोना|चाँदी|चांदी/i], ["🔧 हार्डवेयर / प्लाईवुड / बिल्डिंग / स्टील", /हार्डवेयर|hardware|प्लाईवुड|plywood|पेंट|paint|सिरेमिक|टाइल|tiles?|सैनिटरी|इलेक्ट्रिक|electric|स्टील|steel|बिल्डिंग|सीमेंट|कंस्ट्रक्शन|construction|फर्नीचर|furniture/i], ["🍦 डेरी / मिठाई / आइसक्रीम / होटल / कैटरर्स", /डेरी|dairy|स्वीट|sweet|आइसक्रीम|ice ?cream|नमकीन|होटल|hotel|restaurant|रेस्टोरेंट|भोजनालय|केटरर|कैटरर|catering|बेकरी|bakery|कलेवशन|कलेक्शन/i], ["👕 कपड़ा / फुटवियर / गिफ्ट / किड्स", /कपड़|cloth|garment|फुटवियर|footwear|शू|shoe|गिफ्ट|gift|साड़ी|textile|बैग|किड्स|kids|चिल्ड्र|वियर|wear/i], ["📱 मोबाइल / कंप्यूटर / इलेक्ट्रॉनिक्स", /मोबाइल|mobile|कंप्यूटर|computer|इलेक्ट्रॉनिक|electronic/i], ["🚚 ट्रांसपोर्ट / कार्गो / ट्रैवल्स / मूविंग", /ट्रांसपोर्ट|transport|कार्गो|cargo|ट्रैवल|travel|लॉजिस्टिक|logistic|मूविंग|moving|पैकर/i], ["🛒 ट्रेडर्स / किराना / स्टोर / एजेंसी", /ट्रेडर|trader|ट्रेडिंग|trading|किराना|जनरल|general|स्टोर|store|मार्ट|mart|एजेंसी|agency|एंटरप्राइज|enterprise|इंटरप्राइज|सेंटर|center|centre/i]];
+      const OTHER = "🏪 अन्य व्यवसाय / फर्म", JOB = /^\s*(private\s*)?(job|jobs|जॉब|नौकरी|सर्विस|service|प्राइवेट\s*जॉब)\b/i;
+      const bizRows = []; recs.forEach(x => { String(x.occ || "").split(/\s+\/\s+/).map(t => t.trim()).filter(Boolean).forEach(t => { if (JOB.test(t) || /^[\s\-–—]*$/.test(t)) return; const hit = BIZ.find(c => c[1].test(t)); bizRows.push({ cat: hit ? hit[0] : OTHER, firm: t, owner: x.name, mob: x.mob, city: x.city }); }); });
+      const bizCats = [...BIZ.map(c => c[0]), OTHER].filter(c => bizRows.some(r => r.cat === c));
       const cols = [{ h: "क्र.", a: "center", fixed: true, max: 44 }, { h: "नाम", bold: true }, { h: "मोबाइल", fixed: true, max: 150 }].concat(hasG ? [{ h: "गोत्र", fixed: true, max: 130 }] : [], [{ h: "गाँव / मूल स्थान", max: bk ? 110 : 140 }], hasO ? [{ h: "व्यवसाय / फर्म" }] : []);   // मोबाइल / गोत्र हमेशा एक ही line में
       const SS = (typeof SETTINGS !== "undefined" && SETTINGS) || {}, logoI = (() => { const hi = document.querySelector("header img"); return hi && hi.complete && hi.naturalWidth ? hi : null; })() || await loadImg_(new URL("Logo-192.png", location.href).href).catch(() => null);   // पहले पेज के header वाला लोगो (हमेशा लोड)
       const portalUrl = (location.origin && location.origin !== "null") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
@@ -10327,12 +10391,18 @@ if ('serviceWorker' in navigator) {
         b.newPage();                                              // पन्ना 2: अनुक्रमणिका
         b.y = bk ? 70 : 90; b.paragraph("अनुक्रमणिका", bk ? 22 : 26, 700, "#9a3412", "left", 6);
         b.paragraph("कुल " + recs.length + " सदस्य  •  " + cities.length + " शहर / क्षेत्र  •  " + day, bk ? 12 : 14, 500, "#475569", "left", 12);
-        b.table([{ h: "शहर", bold: true }, { h: "सदस्य", a: "center", max: 70 }, { h: "पृष्ठ", a: "center", max: 60 }], cities.map(c => [c, groups[c].length, b.prev["c:" + c] || ""]), { size: bk ? 12.5 : 14 });
+        b.table([{ h: "शहर / विभाग", bold: true }, { h: "सदस्य / फर्म", a: "center", max: 90 }, { h: "पृष्ठ", a: "center", max: 60 }], cities.map(c => [c, groups[c].length, b.prev["c:" + c] || ""]).concat(bizRows.length ? [["🏪 व्यवसाय / फर्म सूची", bizRows.length + " फर्म", b.prev["biz"] || ""]] : []), { size: bk ? 12.5 : 14 });
         const NOTES = ["यह निर्देशिका केवल समाज के सदस्यों के उपयोग के लिए है। इसे सोशल मीडिया या बाहर साझा न करें।", "जानकारी में कोई बदलाव या सुधार हो तो समाज पोर्टल (मेरी जानकारी) या कार्यालय के माध्यम से करवाएँ।", "नए जुड़े सदस्य और बदलाव अगले संस्करण में शामिल किए जाएँगे।", "किसी सदस्य से संपर्क करते समय सम्मान और मर्यादा का ध्यान रखें। 🙏"];
         const drawNotes = () => { b.band("📌 कृपया ध्यान दें", "", "#0369a1"); NOTES.forEach((t, i) => b.paragraph((i + 1) + ".  " + t, bk ? 12 : 14, 400, "#334155", "left", bk ? 6 : 8)); };
         let notesDone = false; if (b.y + 22 + 36 + NOTES.length * (bk ? 34 : 40) < b.PH - b.M.b) { b.y += 22; drawNotes(); notesDone = true; }
         b.newPage();
         cities.forEach(c => { b.ensure(120); b.mark("c:" + c); b.band(c, groups[c].length + " सदस्य"); b.table(cols, groups[c].map((x, i) => [i + 1, x.name, x.mob].concat(hasG ? [x.gotra] : [], [x.origin], hasO ? [x.occ] : [])), { size: bk ? 10.5 : 11.5 }); });
+        if (bizRows.length) {   // 🏪 व्यवसाय / फर्म सूची
+          b.newPage(); b.mark("biz"); b.paragraph("🏪 व्यवसाय / फर्म सूची", bk ? 22 : 26, 700, "#9a3412", "left", 4);
+          b.paragraph(bizRows.length + " फर्म  •  सदस्यों के व्यवसाय की सूची — आपसी सहयोग से समाज आगे बढ़े 🙏", bk ? 12 : 14, 500, "#475569", "left", 10);
+          bizCats.forEach(cat => { const L = bizRows.filter(r => r.cat === cat).sort((p, q) => p.firm.localeCompare(q.firm, "hi")); b.ensure(110); b.band(cat, L.length + " फर्म");
+            b.table([{ h: "क्र.", a: "center", fixed: true, max: 44 }, { h: "फर्म / व्यवसाय", bold: true }, { h: "सदस्य", }, { h: "मोबाइल", fixed: true, max: 150 }, { h: "शहर", max: bk ? 80 : 100 }], L.map((r, i) => [i + 1, r.firm, r.owner, r.mob, r.city]), { size: bk ? 10.5 : 11.5 }); });
+        }
         if (bk) { while ((b.page + 1) % 4 !== 0) { b.newPage(); if (!notesDone) { drawNotes(); notesDone = true; b.y += 16; } b.paragraph("📝 टिप्पणियाँ", 18, 700, "#9a3412", "left", 10); for (let y = b.y + 10; y < b.PH - 70; y += 28) b.line(b.M.l, y, b.PW - b.M.r, y, "#cbd5e1", 0.7); } }
         b.newPage(true); drawDirBack_(b, dOpt);                  // आख़िरी पन्ना: पीछे का कवर
       });
