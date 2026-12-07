@@ -10388,7 +10388,8 @@ if ('serviceWorker' in navigator) {
         mob: fm(adPick(r, /^(mobile|mob|phone|मोबाइल)$/i)), det: adPick(r, /^(details|detail|विवरण)$/i),
         imgUrl: adImgUrl(adPick(r, /^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i)), full: /^(full|poora|पूरा)/i.test(adPick(r, /^ad ?size$/i)), img: null
       })).filter(a => a.biz || a.name || a.imgUrl);
-      await Promise.all(ads.map(async a => { a.img = await adLoad(a.imgUrl); if (a.imgUrl && !a.img) console.warn("Vyapar ad photo load nahi hui (link public hai?):", a.imgUrl); }));
+      await Promise.all(ads.map(async a => { a.img = await adLoad(/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "" : a.imgUrl); }));
+      const adBad = ads.filter(a => a.imgUrl && !a.img), adWarn = adBad.length ? "⚠️ इन विज्ञापनों की फोटो नहीं लग पाई (टेक्स्ट-विज्ञापन बना है):\n• " + adBad.map(a => (a.biz || a.name).trim() + (/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "  → यह Drive FOLDER का link है; फोटो की फ़ाइल का link चाहिए" : "  → link खुल नहीं रहा (शेयरिंग: Anyone with the link)")).join("\n• ") : "";
       const cols = [{ h: "क्र.", a: "center", fixed: true, max: 44 }, { h: "नाम", bold: true }, { h: "मोबाइल", fixed: true, max: 150 }].concat(hasG ? [{ h: "गोत्र", fixed: true, max: 130 }] : [], [{ h: "गाँव / मूल स्थान", max: bk ? 110 : 140 }], hasO ? [{ h: "व्यवसाय / फर्म" }] : []);   // मोबाइल / गोत्र हमेशा एक ही line में
       const SS = (typeof SETTINGS !== "undefined" && SETTINGS) || {}, logoI = (() => { const hi = document.querySelector("header img"); return hi && hi.complete && hi.naturalWidth ? hi : null; })() || await loadImg_(new URL("Logo-192.png", location.href).href).catch(() => null);   // पहले पेज के header वाला लोगो (हमेशा लोड)
       const portalUrl = (location.origin && location.origin !== "null") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
@@ -10408,34 +10409,56 @@ if ('serviceWorker' in navigator) {
         if (ads.length) {   // 📣 विज्ञापन (Vyapar sheet से)
           b.newPage(); b.mark("ads"); b.band("📣 विज्ञापन", "हमारे सहयोगी  🙏", "#9a3412"); b.y += 8;
           const availH = b.PH - b.M.t - b.M.b, halfH = Math.floor((availH - 42) / 2) - 12;
-          const textLay = a => {   // टेक्स्ट-विज्ञापन: सारी पंक्तियाँ (कुछ भी कटता नहीं), ऊँचाई अपने-आप
-            const tw = b.w - 36, wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
-            const ttl = wrap(22, 700, a.biz || a.name), sub = wrap(13.5, 500, [a.biz && a.name ? a.name : "", a.city].filter(Boolean).join("  •  ")), det = wrap(14, 400, a.det);
-            const h = 16 + ttl.length * 28 + (sub.length ? 4 + sub.length * 20 : 0) + (det.length ? 6 + det.length * 20 : 0) + (a.mob ? 38 : 12);
-            return { ttl, sub, det, h };
+          const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+          /* टेक्स्ट-विज्ञापन (रॉयल मैगज़ीन): आइवरी कार्ड, सुनहरे कोने, बीच में मरून नाम, नीचे मरून पट्टी में बड़ा सुनहरा नंबर. full = पूरे पन्ने का पोस्टर */
+          const lgrad = (g, x0, y0, x1, y1, c0, c1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, c0); q.addColorStop(1, c1); return q; };
+          const textLay = (a, full, fullH) => {
+            const k = full ? 1.8 : 1, pad = 36 * k, tw = b.w - 2 * pad, T = 28 * k, O = 14 * k, D = 14 * k;
+            const wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
+            const ttl = wrap(T, 700, String(a.biz || a.name).trim()), own = a.biz && a.name ? wrap(O, 600, a.name) : [], adr = wrap(O, 400, a.city ? "📍 " + a.city : ""), det = wrap(D, 400, a.det);
+            const foot = a.mob ? 64 * k : 18 * k;
+            const nat = 30 * k + 16 * k + 10 * k + ttl.length * T * 1.32 + 10 * k + own.length * O * 1.5 + adr.length * O * 1.5 + 30 * k + (det.length ? det.length * D * 1.57 + 14 * k : 0) + foot;
+            const h = full ? fullH : Math.ceil(nat);
+            return { k, T, O, D, ttl, own, adr, det, foot, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
           };
           const drawAd = (a, h, L) => {
             const x = b.M.l, y = b.y, w = b.w;
             if (!b.dry) {
+              const g = b.cx();
               if (a.img) {
-                b.rect(x, y, w, h, "#fff", "#e2c9a6");
-                const bw = w - 8, bh = h - 8, k = Math.min(bw / a.img.naturalWidth, bh / a.img.naturalHeight), iw = a.img.naturalWidth * k, ih = a.img.naturalHeight * k;
-                b.image(a.img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+                g.save(); g.shadowColor = "rgba(0,0,0,.2)"; g.shadowBlur = 8; g.shadowOffsetY = 2; rr(g, x, y, w, h, 8); g.fillStyle = "#fff"; g.fill(); g.restore();
+                g.save(); rr(g, x, y, w, h, 8); g.clip();
+                const bw = w - 10, bh = h - 10, k = Math.min(bw / a.img.naturalWidth, bh / a.img.naturalHeight), iw = a.img.naturalWidth * k, ih = a.img.naturalHeight * k;
+                b.image(a.img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
+                g.strokeStyle = "#d4a63a"; g.lineWidth = 1.5; rr(g, x, y, w, h, 8); g.stroke();
               } else {
-                b.rect(x, y, w, h, "#fff7ed", "#e2a96b"); b.rect(x, y, 6, h, "#9a3412");
-                let ty = y + 16;
-                L.ttl.forEach(ln => { ty += 28; b.text(ln, x + 20, ty - 6, 22, 700, "#9a3412"); });
-                if (L.sub.length) { ty += 4; L.sub.forEach(ln => { ty += 20; b.text(ln, x + 20, ty - 4, 13.5, 500, "#475569"); }); }
-                if (L.det.length) { ty += 6; L.det.forEach(ln => { ty += 20; b.text(ln, x + 20, ty - 4, 14, 400, "#334155"); }); }
-                if (a.mob) b.text("📞 " + a.mob, x + 20, y + h - 14, 16, 700, "#0b3d91");
+                const k = L.k, cx = x + w / 2, GOLD = "#d4a63a";
+                g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 10; g.shadowOffsetY = 3; rr(g, x, y, w, h, 10); g.fillStyle = "#fffdf7"; g.fill(); g.restore();
+                g.save(); rr(g, x, y, w, h, 10); g.clip();
+                g.fillStyle = lgrad(g, x, y, x, y + h, "#fffdf7", "#fdf3dc"); g.fillRect(x, y, w, h);
+                if (a.mob) { g.fillStyle = lgrad(g, x, y, x + w, y, "#6b1d1d", "#9a3412"); g.fillRect(x, y + h - L.foot, w, L.foot); g.fillStyle = GOLD; g.fillRect(x, y + h - L.foot, w, 3 * k); }
+                g.restore();
+                g.strokeStyle = GOLD; g.lineWidth = 1.4 * Math.min(k, 1.5); rr(g, x, y, w, h, 10); g.stroke();
+                const cn = (px, py, sx, sy) => { g.strokeStyle = GOLD; g.lineWidth = 2.2 * Math.min(k, 1.5); g.beginPath(); g.moveTo(px, py + sy * 26 * k); g.lineTo(px, py); g.lineTo(px + sx * 26 * k, py); g.stroke(); g.lineWidth = Math.min(k, 1.5); g.beginPath(); g.moveTo(px + sx * 7 * k, py + sy * 20 * k); g.lineTo(px + sx * 7 * k, py + sy * 7 * k); g.lineTo(px + sx * 20 * k, py + sy * 7 * k); g.stroke(); };
+                cn(x + 12 * k, y + 12 * k, 1, 1); cn(x + w - 12 * k, y + 12 * k, -1, 1);
+                if (a.mob) { cn(x + 12 * k, y + h - L.foot - 12 * k, 1, -1); cn(x + w - 12 * k, y + h - L.foot - 12 * k, -1, -1); }
+                let ty = y + L.off + 30 * k;
+                b.text("✦  हमारे सहयोगी  ✦", cx, ty + 8 * k, 12.5 * k, 600, "#b8860b", "center"); ty += 16 * k + 10 * k;
+                L.ttl.forEach(ln => { b.text(ln, cx, ty + L.T * 1.0, L.T, 700, "#5b1414", "center"); ty += L.T * 1.32; }); ty += 10 * k;
+                L.own.forEach(ln => { b.text(ln, cx, ty + L.O * 1.05, L.O, 600, "#9a3412", "center"); ty += L.O * 1.5; });
+                L.adr.forEach(ln => { b.text(ln, cx, ty + L.O * 1.05, L.O, 400, "#57534e", "center"); ty += L.O * 1.5; });
+                const oy = ty + 14 * k; b.line(cx - 130 * k, oy, cx - 12 * k, oy, GOLD, 1); b.line(cx + 12 * k, oy, cx + 130 * k, oy, GOLD, 1);
+                g.fillStyle = GOLD; g.beginPath(); g.moveTo(cx, oy - 5 * k); g.lineTo(cx + 5 * k, oy); g.lineTo(cx, oy + 5 * k); g.lineTo(cx - 5 * k, oy); g.closePath(); g.fill(); ty += 30 * k;
+                L.det.forEach(ln => { b.text(ln, cx, ty + L.D * 1.05, L.D, 400, "#44403c", "center"); ty += L.D * 1.57; });
+                if (a.mob) b.text("📞  " + a.mob, cx, y + h - L.foot / 2 + 10 * k, 28 * k, 700, "#fcd34d", "center");
               }
             }
-            b.y += h + 12;
+            b.y += h + 16;
           };
           ads.forEach((a, i) => {
-            if (a.full && a.img) { if (i > 0) b.newPage(); drawAd(a, i === 0 ? availH - 42 : availH); }
+            if (a.full) { if (i > 0) b.newPage(); const fh = i === 0 ? availH - 42 : availH - 6; drawAd(a, fh, a.img ? null : textLay(a, true, fh)); }
             else if (a.img) { b.ensure(halfH); drawAd(a, halfH); }
-            else { const L = textLay(a); b.ensure(L.h); drawAd(a, L.h, L); }
+            else { const L = textLay(a, false); b.ensure(L.h); drawAd(a, L.h, L); }
           });
         }
         if (bk) { while ((b.page + 1) % 4 !== 0) { b.newPage(); if (!notesDone) { drawNotes(); notesDone = true; b.y += 16; } b.paragraph("📝 टिप्पणियाँ", 18, 700, "#9a3412", "left", 10); for (let y = b.y + 10; y < b.PH - 70; y += 28) b.line(b.M.l, y, b.PW - b.M.r, y, "#cbd5e1", 0.7); } }
@@ -10443,11 +10466,11 @@ if ('serviceWorker' in navigator) {
       });
       if (bk) {
         const bytes = await bookletImpose_(pdf.jpgs);
-        window.pdfSave_(bytes, "Sadasya_Nirdeshika_Book_" + pdfDay_() + ".pdf");
+        window.pdfSave_(bytes, "Sadasya_Nirdeshika_Book_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn);
         alert("📗 बुक तैयार: " + pdf.jpgs.length + " पन्ने = " + (pdf.jpgs.length / 4) + " कागज़ (" + (pdf.jpgs.length / 2) + " पक्ष). छपाई: A4 · Landscape · दोनों तरफ़ (Duplex, “छोटे किनारे से पलटें / Flip on short edge”) · Scale 100%. फिर बीच से मोड़कर बीच में staple करें।");
         return;
       }
-      window.pdfSave_(pdf.pdfBytes(), "Sadasya_Nirdeshika_" + pdfDay_() + ".pdf");
+      window.pdfSave_(pdf.pdfBytes(), "Sadasya_Nirdeshika_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn);
     } catch (err) { console.error("exportDirectoryPdf_", err); alert("निर्देशिका PDF नहीं बन पाई: " + (err && err.message || err)); }
   };
 
