@@ -10414,13 +10414,18 @@ if ('serviceWorker' in navigator) {
           const textLay1 = (a, full, fullH, k) => {
             const pad = 36 * k, tw = b.w - 2 * pad, T = 28 * k, O = 14 * k, D = 14 * k;
             const wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
-            const ttl = wrap(T, 700, String(a.biz || a.name).trim()), own = a.biz && a.name ? wrap(O, 600, a.name) : [], adr = wrap(O, 400, a.city ? "📍 " + a.city : ""), det = wrap(D, 400, a.det);
-            const exs = [a.email ? "✉  " + a.email : "", a.web ? "🌐  " + a.web : ""].filter(Boolean), exJoin = exs.join("      •      ");
-            const ex = exs.length > 1 && b.mf(13.5 * k, 500).measureText(exJoin).width <= tw ? [exJoin] : exs, hasF = !!(a.mob || ex.length);
-            const foot = hasF ? 12 * k + (a.mob ? 30 * k : 0) + ex.length * 22 * k + 10 * k : 18 * k;
+            const ttl = wrap(T, 700, String(a.biz || a.name).trim()), own = a.biz && a.name ? wrap(O, 600, a.name) : [], adr = [], det = wrap(D, 400, a.det);
+            const IW = 30 * k, rw = tw - IW, wr = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, rw) : [];
+            const rows = [];   /* संपर्क: 📍 पता, 📞 मोबाइल, ✉ ईमेल, 🌐 वेबसाइट — एक साथ, आइकन के साथ */
+            if (a.city) rows.push({ ic: "📍", sz: 14 * k, wt: 400, col: "#fff3cd", lines: wr(14 * k, 400, a.city) });
+            if (a.mob) rows.push({ ic: "📞", sz: 19 * k, wt: 700, col: "#fcd34d", lines: [a.mob] });
+            if (a.email) rows.push({ ic: "✉", sz: 14 * k, wt: 500, col: "#fff3cd", lines: wr(14 * k, 500, a.email) });
+            if (a.web) rows.push({ ic: "🌐", sz: 14 * k, wt: 500, col: "#fff3cd", lines: wr(14 * k, 500, a.web) });
+            rows.forEach(r => { r.h = r.lines.length * r.sz * 1.4 + 8 * k; });
+            const hasF = rows.length > 0, foot = hasF ? 12 * k + rows.reduce((t, r) => t + r.h, 0) + 8 * k : 18 * k;
             const nat = 30 * k + 16 * k + 10 * k + ttl.length * T * 1.32 + 10 * k + own.length * O * 1.5 + adr.length * O * 1.5 + 30 * k + (det.length ? det.length * D * 1.57 + 14 * k : 0) + foot;
             const h = full ? fullH : Math.ceil(nat);
-            return { k, T, O, D, ttl, own, adr, det, ex, hasF, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
+            return { k, T, O, D, ttl, own, adr, det, rows, hasF, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
           };
           /* पूरे पन्ने का विज्ञापन: जितना बड़ा हो सके उतना, पर पन्ने में पूरा फिट (A4 / छोटी बुक दोनों में) */
           const textLay = (a, mode, H) => { if (!mode) return textLay1(a, false, 0, 1); let k = mode === "half" ? 1.25 : 1.8, L = textLay1(a, true, H, k); while (L.nat > H - 10 && k > 0.6) { k -= 0.05; L = textLay1(a, true, H, k); } return L; };   /* "half" = आधा पन्ना, true = पूरा पन्ना: जितना बड़ा हो सके, पर फिट */
@@ -10453,9 +10458,8 @@ if ('serviceWorker' in navigator) {
                 const oy = ty + 14 * k; b.line(cx - 130 * k, oy, cx - 12 * k, oy, GOLD, 1); b.line(cx + 12 * k, oy, cx + 130 * k, oy, GOLD, 1);
                 g.fillStyle = GOLD; g.beginPath(); g.moveTo(cx, oy - 5 * k); g.lineTo(cx + 5 * k, oy); g.lineTo(cx, oy + 5 * k); g.lineTo(cx - 5 * k, oy); g.closePath(); g.fill(); ty += 30 * k;
                 L.det.forEach(ln => { b.text(ln, cx, ty + L.D * 1.05, L.D, 400, "#44403c", "center"); ty += L.D * 1.57; });
-                if (L.hasF) { let fy = y + h - L.foot + 12 * k;
-                  if (a.mob) { b.text("📞  " + a.mob, cx, fy + 23 * k, 22 * k, 700, "#fcd34d", "center"); fy += 30 * k; }
-                  L.ex.forEach(ln => { b.text(ln, cx, fy + 15 * k, 13.5 * k, 500, "#fff3cd", "center"); fy += 22 * k; }); }
+                if (L.hasF) { let fy = y + h - L.foot + 12 * k; const bx = x + 36 * k;
+                  L.rows.forEach(r => { b.text(r.ic, bx, fy + r.sz * 1.05, r.sz, 400, "#fff"); r.lines.forEach((ln, li) => b.text(ln, bx + 30 * k, fy + r.sz * 1.05 + li * r.sz * 1.4, r.sz, r.wt, r.col)); fy += r.h; }); }
               }
             }
             b.y += h + 16;
