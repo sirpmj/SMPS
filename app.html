@@ -10412,15 +10412,17 @@ if ('serviceWorker' in navigator) {
           const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
           /* टेक्स्ट-विज्ञापन (रॉयल मैगज़ीन): आइवरी कार्ड, सुनहरे कोने, बीच में मरून नाम, नीचे मरून पट्टी में बड़ा सुनहरा नंबर. full = पूरे पन्ने का पोस्टर */
           const lgrad = (g, x0, y0, x1, y1, c0, c1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, c0); q.addColorStop(1, c1); return q; };
-          const textLay = (a, full, fullH) => {
-            const k = full ? 1.8 : 1, pad = 36 * k, tw = b.w - 2 * pad, T = 28 * k, O = 14 * k, D = 14 * k;
+          const textLay1 = (a, full, fullH, k) => {
+            const pad = 36 * k, tw = b.w - 2 * pad, T = 28 * k, O = 14 * k, D = 14 * k;
             const wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
             const ttl = wrap(T, 700, String(a.biz || a.name).trim()), own = a.biz && a.name ? wrap(O, 600, a.name) : [], adr = wrap(O, 400, a.city ? "📍 " + a.city : ""), det = wrap(D, 400, a.det);
             const foot = a.mob ? 64 * k : 18 * k;
             const nat = 30 * k + 16 * k + 10 * k + ttl.length * T * 1.32 + 10 * k + own.length * O * 1.5 + adr.length * O * 1.5 + 30 * k + (det.length ? det.length * D * 1.57 + 14 * k : 0) + foot;
             const h = full ? fullH : Math.ceil(nat);
-            return { k, T, O, D, ttl, own, adr, det, foot, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
+            return { k, T, O, D, ttl, own, adr, det, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
           };
+          /* पूरे पन्ने का विज्ञापन: जितना बड़ा हो सके उतना, पर पन्ने में पूरा फिट (A4 / छोटी बुक दोनों में) */
+          const textLay = (a, full, fullH) => { if (!full) return textLay1(a, false, 0, 1); let k = 1.8, L = textLay1(a, true, fullH, k); while (L.nat > fullH - 10 && k > 0.6) { k -= 0.05; L = textLay1(a, true, fullH, k); } return L; };
           const drawAd = (a, h, L) => {
             const x = b.M.l, y = b.y, w = b.w;
             if (!b.dry) {
