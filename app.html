@@ -10386,10 +10386,10 @@ if ('serviceWorker' in navigator) {
       const adsAll = (Array.isArray(vyRows) ? vyRows : []).filter(r => adTrue(adPick(r, /^(ad|ads|advertisement|advertise|विज्ञापन)$/i))).map(r => ({
         biz: adPick(r, /^(business|firm|फर्म|व्यवसाय)$/i), name: adPick(r, /^(name|नाम)$/i), cat: adPick(r, /^(category|श्रेणी)$/i), city: adPick(r, /^(city|शहर)$/i),
         mob: fm(adPick(r, /^(mobile|mob|phone|मोबाइल)$/i)), det: adPick(r, /^(details|detail|विवरण)$/i),
-        imgUrl: adImgUrl(adPick(r, /^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i)), full: /^(full|poora|पूरा)/i.test(adPick(r, /^ad ?size$/i)), notes: /^(notes?|filler|tippani|टिप्पणी)/i.test(adPick(r, /^ad ?size$/i)), img: null
+        imgUrl: adImgUrl(adPick(r, /^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i)), full: /^(full|poora|पूरा)/i.test(adPick(r, /^ad ?size$/i)), img: null
       })).filter(a => a.biz || a.name || a.imgUrl);
       await Promise.all(adsAll.map(async a => { a.img = await adLoad(/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "" : a.imgUrl); }));
-      let adsNUsed = 0; const ads = adsAll.filter(a => !a.notes), adsN = adsAll.filter(a => a.notes), adBad = adsAll.filter(a => a.imgUrl && !a.img), adWarn = adBad.length ? "⚠️ इन विज्ञापनों की फोटो नहीं लग पाई (टेक्स्ट-विज्ञापन बना है):\n• " + adBad.map(a => (a.biz || a.name).trim() + (/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "  → यह Drive FOLDER का link है; फोटो की फ़ाइल का link चाहिए" : "  → link खुल नहीं रहा (शेयरिंग: Anyone with the link)")).join("\n• ") : "";
+      const ads = adsAll, adBad = adsAll.filter(a => a.imgUrl && !a.img), adWarn = adBad.length ? "⚠️ इन विज्ञापनों की फोटो नहीं लग पाई (टेक्स्ट-विज्ञापन बना है):\n• " + adBad.map(a => (a.biz || a.name).trim() + (/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "  → यह Drive FOLDER का link है; फोटो की फ़ाइल का link चाहिए" : "  → link खुल नहीं रहा (शेयरिंग: Anyone with the link)")).join("\n• ") : "";
       const cols = [{ h: "क्र.", a: "center", fixed: true, max: 44 }, { h: "नाम", bold: true }, { h: "मोबाइल", fixed: true, max: 150 }].concat(hasG ? [{ h: "गोत्र", fixed: true, max: 130 }] : [], [{ h: "गाँव / मूल स्थान", max: bk ? 110 : 140 }], hasO ? [{ h: "व्यवसाय / फर्म" }] : []);   // मोबाइल / गोत्र हमेशा एक ही line में
       const SS = (typeof SETTINGS !== "undefined" && SETTINGS) || {}, logoI = (() => { const hi = document.querySelector("header img"); return hi && hi.complete && hi.naturalWidth ? hi : null; })() || await loadImg_(new URL("Logo-192.png", location.href).href).catch(() => null);   // पहले पेज के header वाला लोगो (हमेशा लोड)
       const portalUrl = (location.origin && location.origin !== "null") ? location.origin + location.pathname.replace(/[^/]*$/, "") : "";
@@ -10403,11 +10403,10 @@ if ('serviceWorker' in navigator) {
         b.table([{ h: "शहर / विभाग", bold: true }, { h: "सदस्य", a: "center", max: 90 }, { h: "पृष्ठ", a: "center", max: 60 }], cities.map(c => [c, groups[c].length, b.prev["c:" + c] || ""]).concat(ads.length ? [["📣 विज्ञापन", ads.length + " विज्ञापन", b.prev["ads"] || ""]] : []), { size: bk ? 12.5 : 14 });
         const NOTES = ["यह निर्देशिका केवल समाज के सदस्यों के उपयोग के लिए है। इसे सोशल मीडिया या बाहर साझा न करें।", "जानकारी में कोई बदलाव या सुधार हो तो समाज पोर्टल (मेरी जानकारी) या कार्यालय के माध्यम से करवाएँ।", "नए जुड़े सदस्य और बदलाव अगले संस्करण में शामिल किए जाएँगे।", "किसी सदस्य से संपर्क करते समय सम्मान और मर्यादा का ध्यान रखें। 🙏"];
         const drawNotes = () => { b.paragraph("📌 कृपया ध्यान दें", 16, 700, "#9a3412", "left", 8); NOTES.forEach((t, i) => b.paragraph((i + 1) + ".  " + t, bk ? 11.5 : 13, 400, "#475569", "left", bk ? 5 : 7)); };
-        let notesDone = false; if (b.y + 22 + 36 + NOTES.length * (bk ? 34 : 40) < b.PH - b.M.b) { b.y += 22; drawNotes(); notesDone = true; }
+        let notesDone = false; if (!bk && b.y + 22 + 36 + NOTES.length * (bk ? 34 : 40) < b.PH - b.M.b) { b.y += 22; drawNotes(); notesDone = true; }
         b.newPage();
         cities.forEach(c => { b.ensure(120); b.mark("c:" + c); b.band(c, groups[c].length + " सदस्य"); b.table(cols, groups[c].map((x, i) => [i + 1, x.name, x.mob].concat(hasG ? [x.gotra] : [], [x.origin], hasO ? [x.occ] : [])), { size: bk ? 10.5 : 11.5 }); });
         {   // 📣 विज्ञापन (Vyapar sheet से)
-          adsNUsed = 0;
           const availH = b.PH - b.M.t - b.M.b, halfH = Math.floor((availH - 42) / 2) - 12;
           const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
           /* टेक्स्ट-विज्ञापन (रॉयल मैगज़ीन): आइवरी कार्ड, सुनहरे कोने, बीच में मरून नाम, नीचे मरून पट्टी में बड़ा सुनहरा नंबर. full = पूरे पन्ने का पोस्टर */
@@ -10422,7 +10421,7 @@ if ('serviceWorker' in navigator) {
             return { k, T, O, D, ttl, own, adr, det, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
           };
           /* पूरे पन्ने का विज्ञापन: जितना बड़ा हो सके उतना, पर पन्ने में पूरा फिट (A4 / छोटी बुक दोनों में) */
-          const textLay = (a, full, fullH) => { if (!full) return textLay1(a, false, 0, 1); let k = 1.8, L = textLay1(a, true, fullH, k); while (L.nat > fullH - 10 && k > 0.6) { k -= 0.05; L = textLay1(a, true, fullH, k); } return L; };
+          const textLay = (a, mode, H) => { if (!mode) return textLay1(a, false, 0, 1); let k = mode === "half" ? 1.25 : 1.8, L = textLay1(a, true, H, k); while (L.nat > H - 10 && k > 0.6) { k -= 0.05; L = textLay1(a, true, H, k); } return L; };   /* "half" = आधा पन्ना, true = पूरा पन्ना: जितना बड़ा हो सके, पर फिट */
           const drawAd = (a, h, L) => {
             const x = b.M.l, y = b.y, w = b.w;
             if (!b.dry) {
@@ -10459,26 +10458,26 @@ if ('serviceWorker' in navigator) {
           };
           if (ads.length) { b.newPage(); b.mark("ads"); b.band("📣 विज्ञापन", "हमारे सहयोगी  🙏", "#9a3412"); b.y += 8; }
           ads.forEach((a, i) => {
-            if (a.full) { if (i > 0) b.newPage(); const fh = i === 0 ? availH - 42 : availH - 6; drawAd(a, fh, a.img ? null : textLay(a, true, fh)); }
-            else if (a.img) { b.ensure(halfH); drawAd(a, halfH); }
-            else { const L = textLay(a, false); b.ensure(L.h); drawAd(a, L.h, L); }
+            if (a.full) { if (i > 0) b.newPage(); const fh = i === 0 ? availH - 42 : availH - 6; drawAd(a, fh, a.img ? null : textLay(a, true, fh)); }   /* AdSize = FULL → पूरा पन्ना */
+            else { b.ensure(halfH); drawAd(a, halfH, a.img ? null : textLay(a, "half", halfH)); }   /* बाकी (HALF / खाली) → आधा पन्ना, एक पन्ने पर 2 */
           });
-          /* बुक के खाली पन्ने: पहला = टिप्पणियाँ (सिर्फ़ एक), बाकी = AdSize NOTES वाले विज्ञापन (पूरे पन्ने में) */
-          if (bk) { let firstFill = true; while ((b.page + 1) % 4 !== 0) { b.newPage();
-            if (firstFill) { firstFill = false; if (!notesDone) { drawNotes(); notesDone = true; b.y += 14; } b.paragraph("📝 टिप्पणियाँ", 16, 700, "#9a3412", "left", 6); for (let y = b.y + 14; y < b.PH - 60; y += 32) b.line(b.M.l, y, b.PW - b.M.r, y, "#d6d3d1", 0.7); continue; }   /* टिप्पणियाँ: सिर्फ़ एक पन्ना */
-            if (adsNUsed < adsN.length) { const a = adsN[adsNUsed++]; drawAd(a, availH - 6, a.img ? null : textLay(a, true, availH - 6)); continue; }   /* बाकी खाली पन्ने: NOTES-विज्ञापन */
-            for (let y = b.y + 14; y < b.PH - 60; y += 32) b.line(b.M.l, y, b.PW - b.M.r, y, "#e7e5e4", 0.6);   /* विज्ञापन न हो तो हल्की लाइनों वाला पन्ना */
-          } }
+          /* बुक: ... विज्ञापन-पन्ने → [खाली पन्ने = विज्ञापन] → टिप्पणियाँ (पीछे के कवर से ठीक पहले) → पीछे का कवर. कुल पन्ने 4 के गुणक */
+          if (bk) {
+            let k = 0; while ((b.page + k + 2) % 4 !== 0) k++;
+            for (let i = 0; i < k; i++) { b.newPage(); if (ads.length) { const a = ads[i % ads.length]; drawAd(a, availH - 6, a.img ? null : textLay(a, true, availH - 6)); } else for (let y = b.y + 14; y < b.PH - 60; y += 32) b.line(b.M.l, y, b.PW - b.M.r, y, "#e7e5e4", 0.6); }
+            b.newPage(); drawNotes(); b.y += 14; b.paragraph("📝 टिप्पणियाँ", 16, 700, "#9a3412", "left", 6);
+            for (let y = b.y + 14; y < b.PH - 60; y += 32) b.line(b.M.l, y, b.PW - b.M.r, y, "#d6d3d1", 0.7);
+          }
         }
         b.newPage(true); drawDirBack_(b, dOpt);                  // आख़िरी पन्ना: पीछे का कवर
       });
       if (bk) {
         const bytes = await bookletImpose_(pdf.jpgs);
-        window.pdfSave_(bytes, "Sadasya_Nirdeshika_Book_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn); if (adsN.length > adsNUsed) alert("ℹ️ " + (adsN.length - adsNUsed) + " NOTES-विज्ञापन नहीं छपे: बुक में खाली (टिप्पणियाँ) पन्ने ही नहीं बचे।");
+        window.pdfSave_(bytes, "Sadasya_Nirdeshika_Book_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn);
         alert("📗 बुक तैयार: " + pdf.jpgs.length + " पन्ने = " + (pdf.jpgs.length / 4) + " कागज़ (" + (pdf.jpgs.length / 2) + " पक्ष). छपाई: A4 · Landscape · दोनों तरफ़ (Duplex, “छोटे किनारे से पलटें / Flip on short edge”) · Scale 100%. फिर बीच से मोड़कर बीच में staple करें।");
         return;
       }
-      window.pdfSave_(pdf.pdfBytes(), "Sadasya_Nirdeshika_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn); if (adsN.length) alert("ℹ️ NOTES-विज्ञापन सिर्फ़ बुक (Booklet) PDF के खाली टिप्पणियाँ पन्नों में छपते हैं।");
+      window.pdfSave_(pdf.pdfBytes(), "Sadasya_Nirdeshika_" + pdfDay_() + ".pdf"); if (adWarn) alert(adWarn);
     } catch (err) { console.error("exportDirectoryPdf_", err); alert("निर्देशिका PDF नहीं बन पाई: " + (err && err.message || err)); }
   };
 
