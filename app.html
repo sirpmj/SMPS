@@ -10385,7 +10385,7 @@ if ('serviceWorker' in navigator) {
       let vyRows = []; try { vyRows = await fetchSheet("Vyapar"); } catch (x) { console.warn("Vyapar sheet", x); }
       const adsAll = (Array.isArray(vyRows) ? vyRows : []).filter(r => adTrue(adPick(r, /^(ad|ads|advertisement|advertise|विज्ञापन)$/i))).map(r => ({
         biz: adPick(r, /^(business|firm|फर्म|व्यवसाय)$/i), name: adPick(r, /^(name|नाम)$/i), cat: adPick(r, /^(category|श्रेणी)$/i), city: adPick(r, /^(city|शहर)$/i),
-        mob: fm(adPick(r, /^(mobile|mob|phone|मोबाइल)$/i)), det: adPick(r, /^(details|detail|विवरण)$/i),
+        mob: fm(adPick(r, /^(mobile|mob|phone|मोबाइल)$/i)), email: adPick(r, /^(e-?mail|email ?id|ईमेल)$/i), web: adPick(r, /^(website|web ?site|web|site|url|वेबसाइट)$/i).replace(/^https?:\/\//i, "").replace(/\/$/, ""), det: adPick(r, /^(details|detail|विवरण)$/i),
         imgUrl: adImgUrl(adPick(r, /^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i)), full: /^(full|poora|पूरा)/i.test(adPick(r, /^ad ?size$/i)), img: null
       })).filter(a => a.biz || a.name || a.imgUrl);
       await Promise.all(adsAll.map(async a => { a.img = await adLoad(/drive\.google\.com\/drive\/folders\//.test(a.imgUrl) ? "" : a.imgUrl); }));
@@ -10415,10 +10415,12 @@ if ('serviceWorker' in navigator) {
             const pad = 36 * k, tw = b.w - 2 * pad, T = 28 * k, O = 14 * k, D = 14 * k;
             const wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
             const ttl = wrap(T, 700, String(a.biz || a.name).trim()), own = a.biz && a.name ? wrap(O, 600, a.name) : [], adr = wrap(O, 400, a.city ? "📍 " + a.city : ""), det = wrap(D, 400, a.det);
-            const foot = a.mob ? 64 * k : 18 * k;
+            const exs = [a.email ? "✉  " + a.email : "", a.web ? "🌐  " + a.web : ""].filter(Boolean), exJoin = exs.join("      •      ");
+            const ex = exs.length > 1 && b.mf(13.5 * k, 500).measureText(exJoin).width <= tw ? [exJoin] : exs, hasF = !!(a.mob || ex.length);
+            const foot = hasF ? 12 * k + (a.mob ? 30 * k : 0) + ex.length * 22 * k + 10 * k : 18 * k;
             const nat = 30 * k + 16 * k + 10 * k + ttl.length * T * 1.32 + 10 * k + own.length * O * 1.5 + adr.length * O * 1.5 + 30 * k + (det.length ? det.length * D * 1.57 + 14 * k : 0) + foot;
             const h = full ? fullH : Math.ceil(nat);
-            return { k, T, O, D, ttl, own, adr, det, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
+            return { k, T, O, D, ttl, own, adr, det, ex, hasF, foot, nat, h, off: full ? Math.max(0, (h - nat) / 2) : 0 };
           };
           /* पूरे पन्ने का विज्ञापन: जितना बड़ा हो सके उतना, पर पन्ने में पूरा फिट (A4 / छोटी बुक दोनों में) */
           const textLay = (a, mode, H) => { if (!mode) return textLay1(a, false, 0, 1); let k = mode === "half" ? 1.25 : 1.8, L = textLay1(a, true, H, k); while (L.nat > H - 10 && k > 0.6) { k -= 0.05; L = textLay1(a, true, H, k); } return L; };   /* "half" = आधा पन्ना, true = पूरा पन्ना: जितना बड़ा हो सके, पर फिट */
@@ -10437,12 +10439,12 @@ if ('serviceWorker' in navigator) {
                 g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = 10; g.shadowOffsetY = 3; rr(g, x, y, w, h, 10); g.fillStyle = "#fffdf7"; g.fill(); g.restore();
                 g.save(); rr(g, x, y, w, h, 10); g.clip();
                 g.fillStyle = lgrad(g, x, y, x, y + h, "#fffdf7", "#fdf3dc"); g.fillRect(x, y, w, h);
-                if (a.mob) { g.fillStyle = lgrad(g, x, y, x + w, y, "#6b1d1d", "#9a3412"); g.fillRect(x, y + h - L.foot, w, L.foot); g.fillStyle = GOLD; g.fillRect(x, y + h - L.foot, w, 3 * k); }
+                if (L.hasF) { g.fillStyle = lgrad(g, x, y, x + w, y, "#6b1d1d", "#9a3412"); g.fillRect(x, y + h - L.foot, w, L.foot); g.fillStyle = GOLD; g.fillRect(x, y + h - L.foot, w, 3 * k); }
                 g.restore();
                 g.strokeStyle = GOLD; g.lineWidth = 1.4 * Math.min(k, 1.5); rr(g, x, y, w, h, 10); g.stroke();
                 const cn = (px, py, sx, sy) => { g.strokeStyle = GOLD; g.lineWidth = 2.2 * Math.min(k, 1.5); g.beginPath(); g.moveTo(px, py + sy * 26 * k); g.lineTo(px, py); g.lineTo(px + sx * 26 * k, py); g.stroke(); g.lineWidth = Math.min(k, 1.5); g.beginPath(); g.moveTo(px + sx * 7 * k, py + sy * 20 * k); g.lineTo(px + sx * 7 * k, py + sy * 7 * k); g.lineTo(px + sx * 20 * k, py + sy * 7 * k); g.stroke(); };
                 cn(x + 12 * k, y + 12 * k, 1, 1); cn(x + w - 12 * k, y + 12 * k, -1, 1);
-                if (a.mob) { cn(x + 12 * k, y + h - L.foot - 12 * k, 1, -1); cn(x + w - 12 * k, y + h - L.foot - 12 * k, -1, -1); }
+                if (L.hasF) { cn(x + 12 * k, y + h - L.foot - 12 * k, 1, -1); cn(x + w - 12 * k, y + h - L.foot - 12 * k, -1, -1); }
                 let ty = y + L.off + 30 * k;
                 b.text("✦  हमारे सहयोगी  ✦", cx, ty + 8 * k, 12.5 * k, 600, "#b8860b", "center"); ty += 16 * k + 10 * k;
                 L.ttl.forEach(ln => { b.text(ln, cx, ty + L.T * 1.0, L.T, 700, "#5b1414", "center"); ty += L.T * 1.32; }); ty += 10 * k;
@@ -10451,7 +10453,9 @@ if ('serviceWorker' in navigator) {
                 const oy = ty + 14 * k; b.line(cx - 130 * k, oy, cx - 12 * k, oy, GOLD, 1); b.line(cx + 12 * k, oy, cx + 130 * k, oy, GOLD, 1);
                 g.fillStyle = GOLD; g.beginPath(); g.moveTo(cx, oy - 5 * k); g.lineTo(cx + 5 * k, oy); g.lineTo(cx, oy + 5 * k); g.lineTo(cx - 5 * k, oy); g.closePath(); g.fill(); ty += 30 * k;
                 L.det.forEach(ln => { b.text(ln, cx, ty + L.D * 1.05, L.D, 400, "#44403c", "center"); ty += L.D * 1.57; });
-                if (a.mob) b.text("📞  " + a.mob, cx, y + h - L.foot / 2 + 10 * k, 28 * k, 700, "#fcd34d", "center");
+                if (L.hasF) { let fy = y + h - L.foot + 12 * k;
+                  if (a.mob) { b.text("📞  " + a.mob, cx, fy + 23 * k, 22 * k, 700, "#fcd34d", "center"); fy += 30 * k; }
+                  L.ex.forEach(ln => { b.text(ln, cx, fy + 15 * k, 13.5 * k, 500, "#fff3cd", "center"); fy += 22 * k; }); }
               }
             }
             b.y += h + 16;
