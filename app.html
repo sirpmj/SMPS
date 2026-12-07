@@ -10407,8 +10407,14 @@ if ('serviceWorker' in navigator) {
         cities.forEach(c => { b.ensure(120); b.mark("c:" + c); b.band(c, groups[c].length + " सदस्य"); b.table(cols, groups[c].map((x, i) => [i + 1, x.name, x.mob].concat(hasG ? [x.gotra] : [], [x.origin], hasO ? [x.occ] : [])), { size: bk ? 10.5 : 11.5 }); });
         if (ads.length) {   // 📣 विज्ञापन (Vyapar sheet से)
           b.newPage(); b.mark("ads"); b.band("📣 विज्ञापन", "हमारे सहयोगी  🙏", "#9a3412"); b.y += 8;
-          const availH = b.PH - b.M.t - b.M.b, halfH = Math.floor((availH - 42) / 2) - 12, textH = 150;
-          const drawAd = (a, h) => {
+          const availH = b.PH - b.M.t - b.M.b, halfH = Math.floor((availH - 42) / 2) - 12;
+          const textLay = a => {   // टेक्स्ट-विज्ञापन: सारी पंक्तियाँ (कुछ भी कटता नहीं), ऊँचाई अपने-आप
+            const tw = b.w - 36, wrap = (sz, wt, str) => str ? pdfWrap_(b.mf(sz, wt), str, tw) : [];
+            const ttl = wrap(22, 700, a.biz || a.name), sub = wrap(13.5, 500, [a.biz && a.name ? a.name : "", a.city].filter(Boolean).join("  •  ")), det = wrap(14, 400, a.det);
+            const h = 16 + ttl.length * 28 + (sub.length ? 4 + sub.length * 20 : 0) + (det.length ? 6 + det.length * 20 : 0) + (a.mob ? 38 : 12);
+            return { ttl, sub, det, h };
+          };
+          const drawAd = (a, h, L) => {
             const x = b.M.l, y = b.y, w = b.w;
             if (!b.dry) {
               if (a.img) {
@@ -10417,19 +10423,19 @@ if ('serviceWorker' in navigator) {
                 b.image(a.img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
               } else {
                 b.rect(x, y, w, h, "#fff7ed", "#e2a96b"); b.rect(x, y, 6, h, "#9a3412");
-                const tw = w - 36, ttl = pdfWrap_(b.mf(22, 700), a.biz || a.name, tw)[0] || "";
-                b.text(ttl, x + 20, y + 34, 22, 700, "#9a3412");
-                const sub = [a.biz && a.name ? a.name : "", a.cat, a.city].filter(Boolean).join("  •  ");
-                if (sub) b.text(pdfWrap_(b.mf(13, 500), sub, tw)[0] || "", x + 20, y + 58, 13, 500, "#475569");
-                if (a.det) pdfWrap_(b.mf(14, 400), a.det, tw).slice(0, 2).forEach((ln, i) => b.text(ln, x + 20, y + 84 + i * 20, 14, 400, "#334155"));
-                if (a.mob) b.text("📞 " + a.mob, x + 20, y + h - 16, 16, 700, "#0b3d91");
+                let ty = y + 16;
+                L.ttl.forEach(ln => { ty += 28; b.text(ln, x + 20, ty - 6, 22, 700, "#9a3412"); });
+                if (L.sub.length) { ty += 4; L.sub.forEach(ln => { ty += 20; b.text(ln, x + 20, ty - 4, 13.5, 500, "#475569"); }); }
+                if (L.det.length) { ty += 6; L.det.forEach(ln => { ty += 20; b.text(ln, x + 20, ty - 4, 14, 400, "#334155"); }); }
+                if (a.mob) b.text("📞 " + a.mob, x + 20, y + h - 14, 16, 700, "#0b3d91");
               }
             }
             b.y += h + 12;
           };
           ads.forEach((a, i) => {
             if (a.full && a.img) { if (i > 0) b.newPage(); drawAd(a, i === 0 ? availH - 42 : availH); }
-            else { const h = a.img ? halfH : textH; b.ensure(h); drawAd(a, h); }
+            else if (a.img) { b.ensure(halfH); drawAd(a, halfH); }
+            else { const L = textLay(a); b.ensure(L.h); drawAd(a, L.h, L); }
           });
         }
         if (bk) { while ((b.page + 1) % 4 !== 0) { b.newPage(); if (!notesDone) { drawNotes(); notesDone = true; b.y += 16; } b.paragraph("📝 टिप्पणियाँ", 18, 700, "#9a3412", "left", 10); for (let y = b.y + 10; y < b.PH - 70; y += 28) b.line(b.M.l, y, b.PW - b.M.r, y, "#cbd5e1", 0.7); } }
