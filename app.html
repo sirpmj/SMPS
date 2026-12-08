@@ -2935,6 +2935,11 @@ function getMessageFromTemplate(type, row, overrideText, opts) {
     const mk = (SETTINGS?.MemberColumn && SETTINGS.MemberColumn in row) ? SETTINGS.MemberColumn : "Member";
     row = { ...row, [mk]: displayMemberFromRow_(row) };
   }
+  const _memberName0 = String(row && (row[SETTINGS?.MemberColumn] || row["Member"]) || "").trim(), _altName = (type === "Boli" || type === "Donation") ? altNameOf_(row) : "";
+  if (_altName) {   // 🏷️ अलग नाम हो तो संदेश में वही (Member का नाम हिसाब-लिंक के लिए अलग रहता है)
+    const mk2 = (SETTINGS?.MemberColumn && SETTINGS.MemberColumn in row) ? SETTINGS.MemberColumn : "Member";
+    row = { ...row, [mk2]: _altName };
+  }
   const usedDefault = !hasOv && (forceBuiltin || !TEMPLATES[type]) && !!DEFAULT_TEMPLATES[type];
   let template = hasOv ? overrideText : ((forceBuiltin ? DEFAULT_TEMPLATES[type] : (TEMPLATES[type] || DEFAULT_TEMPLATES[type])) || "");
   if (!template) return "";
@@ -2959,6 +2964,7 @@ function getMessageFromTemplate(type, row, overrideText, opts) {
         const parts = buildReminderParts_(type, row);
         return which === "ThanksLine" ? parts.thanks : parts.status;
     })
+    .replace(/{{\s*BoliName\s*}}/gi, () => _altName || _memberName0)
     .replace(/{{\s*UPILink\s*}}/g, () => buildPayLink_(row))
     .replace(/{{\s*PendingAmount\s*}}/g, () => String(getPendingAmount_(row)))
     .replace(/{{\s*Pledged\s*}}/g, () => { const pk = Object.keys(row).find(x => /^pledged/i.test(x.trim())); return pk ? String(row[pk] == null ? "" : row[pk]) : ""; })
@@ -6820,6 +6826,12 @@ function getNotesKey_(row) {
          keys.find(k => /note|remark|नोट|टिप्पणी/i.test(k)) || null;
 }
 // Member anon ho aur Notes mein naam ho to wahi naam dikhao
+/* 🏷️ बोली / दान में "अलग नाम" (एक से ज़्यादा भी): sheet में वैकल्पिक column — Boli Name / Donation Name / Display Name / बोली का नाम / दान का नाम. Member वाला नाम हिसाब-लिंक के लिए वैसा ही रहता है */
+function altNameOf_(row) {
+  if (!row) return "";
+  for (const k in row) { if (/^(boli ?name|donation ?name|donor ?name|display ?name|name on (boli|donation|receipt)|बोली ?(का|के)? ?नाम|दान ?(का|के)? ?नाम|दाता ?(का)? ?नाम|अन्य ?नाम|और ?नाम)$/i.test(String(k).trim())) { const v = String(row[k] == null ? "" : row[k]).trim(); if (v) return v; } }
+  return "";
+}
 function displayMemberFromRow_(row) {
   const raw = String(row?.[SETTINGS?.MemberColumn] || row?.["Member"] || "").trim();
   if (!isAnonMember_(raw)) return raw;
@@ -7783,7 +7795,7 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     heading = "फंड लेजर रसीद";
     rows += rowItem("लेन-देन ID", rec["ID"]);
     rows += rowItem("तारीख", formatDateLocal(rec["Date"] || rec["Payment Date"]));
-    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec));
+    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec)); { const _an = altNameOf_(rec); if (_an) rows += rowItem("बोली / दान का नाम ", _an); }
     rows += rowItem("मोबाइल", rec[SETTINGS?.MobileColumn] || rec["Mobile"] || "");
     rows += rowItem("शहर", rec[SETTINGS?.CityColumn] || rec["City"] || "");
     const creditCol = SETTINGS?.FundLedgerCreditColumn || "Credit";
@@ -7802,7 +7814,7 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     heading = "रसीद";
     rows += rowItem("रसीद नंबर", rec["ID"]);
     rows += rowItem("तारीख", formatDateLocal(rec["Date"]));
-    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec));
+    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec)); { const _an = altNameOf_(rec); if (_an) rows += rowItem("बोली / दान का नाम ", _an); }
     rows += rowItem("रसीद राशि (₹)", rec["Received"]);
     rows += rowItem("उद्देश्य (For)", rec["For"]);
     rows += rowItem("भुगतान का तरीका (Mode)", rec["Mode"]);
@@ -7814,7 +7826,7 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     heading = "खर्चा विवरण";
     rows += rowItem("खर्चा नंबर", rec["ID"]);
     rows += rowItem("तारीख", formatDateLocal(rec["Date"]));
-    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec));
+    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec)); { const _an = altNameOf_(rec); if (_an) rows += rowItem("बोली / दान का नाम ", _an); }
     rows += rowItem("भुगतान राशि  (₹)", toNumberLocal(rec["Payment"]).toLocaleString());
     rows += rowItem("उद्देश्य (For)", rec["For"]);
     rows += rowItem("भुगतान का तरीका (Mode)", rec["Mode"]);
@@ -7829,7 +7841,7 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     const balance = toNumberLocal(rec["Pending Dues Boli"] || (pledged - paid));
     rows += rowItem("बोली नं", rec["ID"]);
     rows += rowItem("तारीख", formatDateLocal(rec["Date"]));
-    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec));
+    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec)); { const _an = altNameOf_(rec); if (_an) rows += rowItem("बोली / दान का नाम ", _an); }
     rows += rowItem("मोबाइल", rec[SETTINGS?.MobileColumn] || rec["Mobile"] || "");
     rows += rowItem("बोली राशि ₹", pledged.toLocaleString());
     rows += rowItem("भुगतान राशि ₹", paid.toLocaleString());
@@ -7844,7 +7856,7 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     const balance = toNumberLocal(rec["Pending Dues Donation"] || (pledged - paid));
     rows += rowItem("दान नं", rec["ID"]);
     rows += rowItem("तारीख", formatDateLocal(rec["Date"]));
-    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec));
+    rows += rowItem("सदस्य का नाम ", displayMemberFromRow_(rec)); { const _an = altNameOf_(rec); if (_an) rows += rowItem("बोली / दान का नाम ", _an); }
     rows += rowItem("मोबाइल", rec[SETTINGS?.MobileColumn] || rec["Mobile"] || "");
     rows += rowItem("दान राशि ₹", pledged.toLocaleString());
     rows += rowItem("भुगतान राशि ₹", paid.toLocaleString());
