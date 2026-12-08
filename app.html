@@ -4621,6 +4621,7 @@ async function openMembersDirectory_() {
       <button type="button" id="dirP">🖨️ Print / PDF</button>
       <button type="button" id="dirK" style="background:#9a3412">📖 निर्देशिका PDF</button>
       <button type="button" id="dirBook" style="background:#166534" title="A5 की छोटी फोल्डेबल किताब: A4 पर 2-2 पन्ने, दोनों तरफ़ छापकर बीच से मोड़ें">📗 छोटी बुक (मोड़कर)</button>
+      ${currentUser?.role === "Admin" ? `<button type="button" id="dirAd" style="background:#b45309" title="Vyapar sheet के विज्ञापनों में फोटो / बैनर सीधे जोड़ें">📷 विज्ञापन फोटो जोड़ें</button>` : ""}
     </div>
     <div class="dir-sc"><table class="dir-t"><thead></thead><tbody></tbody></table></div></div>`;
   document.body.appendChild(ov);
@@ -4635,6 +4636,7 @@ async function openMembersDirectory_() {
     ov.querySelector("#dirCnt").textContent = cur.length + " / " + list.length;
   };
   [q, g, v, cs, bz].forEach(x => { if (x) x.oninput = x.onchange = draw; });
+  { const adb = ov.querySelector("#dirAd"); if (adb) adb.onclick = () => { if (window.openAdPhotos_) window.openAdPhotos_(); else alert("यह सुविधा अभी लोड नहीं हुई।"); }; }
   ov.querySelector("#dirClose").onclick = () => ov.remove();
   ov.querySelector("#dirK").onclick = () => { const bt = ov.querySelector("#dirK"), t0 = bt.textContent; bt.textContent = "⏳ बन रही है..."; bt.disabled = true; setTimeout(async () => { try { await window.exportDirectoryPdf_({ rows: cur, keys: { kName, kMob, kGotra, kVil, kCity, kOcc } }); } finally { bt.textContent = t0; bt.disabled = false; } }, 50); };
   ov.querySelector("#dirBook").onclick = () => { const bt = ov.querySelector("#dirBook"), t0 = bt.textContent; bt.textContent = "⏳ बन रही है..."; bt.disabled = true; setTimeout(async () => { try { await window.exportDirectoryPdf_({ rows: cur, booklet: true, keys: { kName, kMob, kGotra, kVil, kCity, kOcc } }); } finally { bt.textContent = t0; bt.disabled = false; } }, 50); };
@@ -7283,6 +7285,20 @@ function openPhotoBox_(photo, e, list, start) {
   return false;
 }
 // 🆕 v1.255: Drive link (uc?export=view / thumbnail / file/d/..) se file id nikaalo
+/* 📷 मीटिंग में एक से ज़्यादा फोटो: Photo cell में हर फोटो नई line पर (वेबसाइट का parsePhotos भी यही पढ़ता है). "link | caption" भी चलता है */
+function meetPhotoItems_(v) {
+  const t = String(v == null ? "" : v).trim(); if (!t) return [];
+  const out = [];
+  t.split(/\r?\n+/).forEach(line => {
+    line = line.trim(); if (!line) return;
+    if (/^data:image\//i.test(line)) { out.push({ raw: line, p: line, cap: "" }); return; }
+    line.split(/[,;]\s*(?=https?:\/\/)/).forEach(seg => {
+      const raw = seg.trim(), m = raw.match(/https?:\/\/[^\s,;"'<>|]+/i); if (!m) return;
+      out.push({ raw, p: m[0], cap: raw.replace(m[0], "").replace(/[|:\-–]+/g, " ").trim() });
+    });
+  });
+  return out;
+}
 function driveId_(u) {
   const s = String(u || "");
   if (!/drive\.google\.com|googleusercontent\.com/i.test(s)) return "";
@@ -7301,8 +7317,8 @@ function openMeetingView_(incomingEnc, start, e) {
   const photoKey = kOf(/^(meeting[\s_]*)?(photo|image|picture|फोटो)s?([\s_]*(url|link))?$/i), dtlKey = kOf(/detail|agenda|description|विवरण|subject|topic/i);
   const names = String(attKey ? rec[attKey] || "" : "").split(/[,\n]/).map(x => x.trim()).filter(Boolean);
   const notes = String(notesKey ? rec[notesKey] || "" : "").trim();
-  const photo = String(photoKey ? rec[photoKey] || "" : "").trim();
-  const hasPhoto = /^(data:image\/|https?:\/\/)/i.test(photo);
+  const pItems = meetPhotoItems_(photoKey ? rec[photoKey] : "");
+  const hasPhoto = pItems.length > 0;
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const m = openModal_("📋 Meeting — " + (rec["Date"] || ""));
   const dtl = dtlKey && rec[dtlKey] ? String(rec[dtlKey]).trim() : "";
@@ -7331,12 +7347,11 @@ function openMeetingView_(incomingEnc, start, e) {
     } else {
       if (!notes && !hasPhoto) { body.innerHTML = '<div class="mv-empty">इस मीटिंग के Minutes अभी नहीं लिखे गए।</div>'; return; }
       body.innerHTML = minutesHtml_(notes, esc) +
-        (hasPhoto ? (() => {
-          const pid = driveId_(photo);
-          const big = (pid ? "https://drive.google.com/thumbnail?id=" + pid + "&sz=w1600" : photo).replace(/"/g, "&quot;");
-          const open = (pid ? "https://drive.google.com/file/d/" + pid + "/view" : photo).replace(/"/g, "&quot;");
-          return `<div class="mv-ph"><a href="${open}" target="_blank" rel="noopener" data-p="${photo.replace(/"/g, "&quot;")}" onclick="return openPhotoBox_(this.dataset.p, event)"><img src="${big}" alt="मीटिंग की फोटो"></a>${/^https?:/i.test(photo) ? `<div class="mv-phl"><a href="${open}" target="_blank" rel="noopener">🔗 Drive में खोलें</a></div>` : ""}</div>`;
-        })() : "");
+        (hasPhoto ? `<div class="mv-pg" style="display:grid;grid-template-columns:${pItems.length > 1 ? "repeat(auto-fill,minmax(150px,1fr))" : "1fr"};gap:8px;margin-top:10px">` + pItems.map((x, i) => {
+          const pid = driveId_(x.p), th = (pid ? "https://drive.google.com/thumbnail?id=" + pid + "&sz=w" + (pItems.length > 1 ? 500 : 1600) : x.p).replace(/"/g, "&quot;");
+          return `<a href="#" class="mv-pa" data-i="${i}" style="display:block"><img src="${th}" alt="मीटिंग की फोटो ${i + 1}" style="width:100%;border-radius:10px;display:block;${pItems.length > 1 ? "height:130px;object-fit:cover" : ""}"></a>`;
+        }).join("") + `</div>` + (pItems.length > 1 ? `<div class="mv-phl">📷 ${pItems.length} फोटो — किसी पर टैप करें, ‹ › से आगे-पीछे देखें</div>` : "") : "");
+      body.querySelectorAll(".mv-pa").forEach(a => { a.onclick = ev => openPhotoBox_("", ev, pItems.map(x => ({ p: x.p, cap: x.cap })), +a.dataset.i); });
     }
   };
   wrap.querySelectorAll(".mv-tabs button").forEach(b => b.onclick = () => { cur = b.dataset.t; draw(); });
@@ -7548,7 +7563,7 @@ function openAttendance_(incomingEnc, e) {
   const notesKey = Object.keys(rec).find(k => /^(minutes|meeting[\s_]*notes?|notes?|summary|कार्यवाही|चर्चा)$/i.test(k.trim())) || "Minutes";
   const photoKey = Object.keys(rec).find(k => /^(meeting[\s_]*)?(photo|image|picture|फोटो)s?([\s_]*(url|link))?$/i.test(k.trim())) || "Photo";
   const origNotes = String(rec[notesKey] || ""), origPhoto = String(rec[photoKey] || "");
-  let photoFile = null, photoRemoved = false;
+  const origItems = meetPhotoItems_(origPhoto); const photoItems = origItems.map(x => ({ raw: x.raw, p: x.p }));   // हर फोटो: पुरानी {raw,p} या नई {file}
 
   const m = openModal_("👥 उपस्थिति — " + (rec["Date"] || "Meeting"));
   const extra = document.createElement("div");
@@ -7563,7 +7578,7 @@ function openAttendance_(incomingEnc, e) {
       <textarea id="mtNotes" rows="3" placeholder="चर्चा / निर्णय / कार्यवाही लिखें…" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:16px;resize:vertical"></textarea>
       <div style="font-weight:700;margin:10px 0 6px">📷 मीटिंग की फोटो</div>
       <div id="mtPhotoWrap"></div>
-      <input id="mtPhotoIn" type="file" accept="image/*" style="display:none">
+      <input id="mtPhotoIn" type="file" accept="image/*" multiple style="display:none">
     </div>`;
   extra.querySelector("#mtHead").onclick = () => {
     const b = extra.querySelector("#mtBody"), open = b.style.display === "none";
@@ -7574,18 +7589,27 @@ function openAttendance_(incomingEnc, e) {
   const photoWrap = extra.querySelector("#mtPhotoWrap"), photoIn = extra.querySelector("#mtPhotoIn");
   const drawPhoto = () => {
     photoWrap.innerHTML = "";
-    const src = photoFile ? URL.createObjectURL(photoFile) : (!photoRemoved && /^(data:image\/|https?:\/\/)/i.test(origPhoto) ? origPhoto : "");
-    if (src) {
-      const im = document.createElement("img"); im.src = src;
-      im.style.cssText = "max-width:100%;max-height:200px;border-radius:8px;display:block;margin-bottom:6px;border:1px solid #ddd";
-      photoWrap.appendChild(im);
+    if (photoItems.length) {
+      const grid = document.createElement("div"); grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:8px";
+      photoItems.forEach((it, i) => {
+        const cell = document.createElement("div"); cell.style.cssText = "position:relative";
+        const im = document.createElement("img"); const pid = it.file ? "" : driveId_(it.p);
+        im.src = it.file ? (it.url || (it.url = URL.createObjectURL(it.file))) : (pid ? "https://drive.google.com/thumbnail?id=" + pid + "&sz=w300" : it.p);
+        im.style.cssText = "width:100%;height:92px;object-fit:cover;border-radius:8px;border:1px solid #ddd;display:block";
+        const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.title = "हटाएं";
+        x.style.cssText = "position:absolute;top:3px;right:3px;width:24px;height:24px;padding:0;border:none;border-radius:50%;background:rgba(185,28,28,.92);color:#fff;font-size:14px;line-height:1;cursor:pointer";
+        x.onclick = () => { photoItems.splice(i, 1); drawPhoto(); };
+        cell.appendChild(im); cell.appendChild(x); grid.appendChild(cell);
+      });
+      photoWrap.appendChild(grid);
     }
-    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
-    row.appendChild(modalBtn_(src ? "📷 बदलें" : "📷 फोटो जोड़ें", "#2563eb", () => photoIn.click()));
-    if (src) row.appendChild(modalBtn_("🗑️ हटाएं", "#b91c1c", () => { photoFile = null; photoRemoved = true; photoIn.value = ""; drawPhoto(); }));
+    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+    row.appendChild(modalBtn_(photoItems.length ? "📷 और फोटो जोड़ें" : "📷 फोटो जोड़ें (एक साथ कई चुन सकते हैं)", "#2563eb", () => photoIn.click()));
+    const nNew = photoItems.filter(x => x.file).length;
+    if (nNew) { const h = document.createElement("span"); h.style.cssText = "font-size:12.5px;color:#b45309"; h.textContent = nNew + " नई फोटो — Save दबाने पर जुड़ेंगी"; row.appendChild(h); }
     photoWrap.appendChild(row);
   };
-  photoIn.onchange = async () => { if (photoIn.files && photoIn.files[0]) { const f0 = photoIn.files[0], f = window.cropImage_ ? await window.cropImage_(f0, { title: "मीटिंग की फोटो adjust करें", maxSide: 1600 }) : f0; photoIn.value = ""; if (!f) return; photoFile = f; photoRemoved = false; drawPhoto(); } };
+  photoIn.onchange = () => { const picked = Array.from(photoIn.files || []); photoIn.value = ""; picked.forEach(f => photoItems.push({ file: f })); if (picked.length) drawPhoto(); };
   drawPhoto();
   m.body.appendChild(extra);
 
@@ -7677,20 +7701,26 @@ function openAttendance_(incomingEnc, e) {
         const data2 = {};
         if (newNotes !== origNotes.trim()) data2[notesKey] = newNotes;
         try {
-          if (photoFile) {
-            this.textContent = "Photo save ho rahi hai...";
-            let val = "";
-            const big = await compressImage_(photoFile, [1280, 1024], [0.72, 0.6], Infinity);
-            try {
-              const up = await callCrudBackend_({ action: "uploadImage", sheetName: currentTab, fileName: "meeting_" + String(rec["Date"] || recordId).replace(/[^\w-]+/g, "_") + "_" + Date.now() + ".jpg", mimeType: "image/jpeg", base64: big.split(",")[1] });
-              if (up && up.success && up.url) val = up.url;
-            } catch (ue) { console.warn("uploadImage nahi chala, chhoti photo sheet mein rakhenge:", ue); }
-            if (!val) {
-              val = await compressImage_(photoFile, [900, 720, 600, 520, 440, 380], [0.6, 0.5, 0.4], 48000) || "";
-              if (!val) extraMsg += "\nफोटो बहुत बड़ी है, save नहीं हो पाई।";
+          const newFiles = photoItems.filter(x => x.file), keptRaw = photoItems.filter(x => !x.file).map(x => x.raw);
+          if (newFiles.length || keptRaw.length !== origItems.length) {
+            const urls = [...keptRaw]; let failed = 0;
+            for (let fi = 0; fi < newFiles.length; fi++) {
+              this.textContent = "Photo " + (fi + 1) + "/" + newFiles.length + " save हो रही है...";
+              let val = "";
+              try {
+                const big = await compressImage_(newFiles[fi].file, [1280, 1024], [0.72, 0.6], Infinity);
+                try {
+                  const up = await callCrudBackend_({ action: "uploadImage", sheetName: currentTab, fileName: "meeting_" + String(rec["Date"] || recordId).replace(/[^\w-]+/g, "_") + "_" + Date.now() + "_" + fi + ".jpg", mimeType: "image/jpeg", base64: big.split(",")[1] });
+                  if (up && up.success && up.url) val = up.url;
+                } catch (ue) { console.warn("uploadImage nahi chala, chhoti photo sheet mein rakhenge:", ue); }
+                if (!val) val = await compressImage_(newFiles[fi].file, [900, 720, 600, 520, 440, 380], [0.6, 0.5, 0.4], 48000) || "";
+              } catch (pe) { console.error(pe); }
+              if (val) urls.push(val); else failed++;
             }
-            if (val) data2[photoKey] = val;
-          } else if (photoRemoved && origPhoto) data2[photoKey] = "";
+            const joined = urls.join("\n");
+            if (joined.length > 49000) extraMsg += "\nफोटो बहुत ज़्यादा / बड़ी हैं, sheet में fit नहीं हुईं (Drive upload चलना चाहिए)।"; else data2[photoKey] = joined;
+            if (failed) extraMsg += "\n" + failed + " फोटो save नहीं हो पाईं।";
+          }
         } catch (pe) { console.error(pe); extraMsg += "\nफोटो: " + (pe.message || "error"); }
         if (Object.keys(data2).length) {
           try {
@@ -7774,7 +7804,8 @@ function viewRecord(incomingEnc, e) {
 
   // 🆕 v1.239: photo (URL / data) → image dikhao, tap karne par poori khule
   if (/photo|image|फोटो/i.test(label) && /^(data:image\/|https?:\/\/)/i.test(String(value))) {
-    value = `<a href="${value}" target="_blank" rel="noopener"><img src="${value}" alt="" style="max-width:100%;max-height:340px;border-radius:8px;display:block"></a>`;
+    const _ps = meetPhotoItems_(value);   // एक से ज़्यादा फोटो भी
+    value = (_ps.length ? _ps.map(x => x.p) : [String(value)]).map(u => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="" style="max-width:100%;max-height:340px;border-radius:8px;display:block;margin-bottom:6px"></a>`).join("");
   }
   const multi = /\n/.test(String(value)) ? ' style="white-space:pre-line"' : "";
 
@@ -10685,6 +10716,68 @@ if ('serviceWorker' in navigator) {
         delete CACHE["Expenses"]; rec[kB || "Bill"] = u.url; m.close(); try { loadTab("Expenses", true); } catch (x) {} alert("✅ बिल जुड़ गया।");
       } catch (err) { alert("❌ " + (err.message || err)); up.disabled = false; up.textContent = cur ? "🔄 बिल बदलें" : "📷 बिल जोड़ें"; }
     };
+  };
+  /* ---- 📷 विज्ञापन फोटो: Vyapar sheet की विज्ञापन-row में सीधे फोटो / बैनर जोड़ें (AdImage column अपने-आप भर जाता है) ---- */
+  window.openAdPhotos_ = async function () {
+    const m = openModal_("📷 विज्ञापन फोटो — Vyapar"), body = m.body; m.foot.appendChild(modalBtn_("बंद करें", "#64748b", m.close));
+    const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const isTrue = v => /^(true|yes|1|हाँ|हां|haan|✔|✓)$/i.test(String(v == null ? "" : v).trim());
+    const toUrl = u => { u = String(u || "").trim(); const mm = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]+)/) || u.match(/lh3\.googleusercontent\.com\/d\/([\w-]+)/); return mm ? "https://lh3.googleusercontent.com/d/" + mm[1] : u; };
+    let rows = [], keys = [], idKey = null, kImg = null, kAd = null, kBiz = null, kName = null;
+    const drawList = () => {
+      body.innerHTML = "";
+      const tip = document.createElement("p"); tip.className = "muted"; tip.style.cssText = "font-size:12.5px;margin:0 0 8px";
+      tip.textContent = "बैनर / विज्ञापन की फोटो चुनिए — सीधे Drive में जाकर sheet के AdImage में जुड़ जाएगी। (फोटो में पता, मोबाइल, ईमेल, वेबसाइट सब लिखा हो तो वही ad में दिखेगा।)";
+      body.appendChild(tip);
+      const flagged = kAd ? rows.filter(r => isTrue(r[kAd])) : rows;
+      const list = flagged.length ? flagged : rows;
+      if (kAd && !flagged.length) { const w = document.createElement("p"); w.style.cssText = "font-size:12.5px;color:#b45309"; w.textContent = "ℹ️ किसी row में Ad = TRUE नहीं है, इसलिए सभी rows दिख रही हैं। फोटो जोड़ने के बाद उस row में Ad = TRUE कर दें।"; body.appendChild(w); }
+      list.forEach(r => {
+        const card = document.createElement("div"); card.style.cssText = "border:1px solid #e2c9a6;border-radius:10px;padding:10px;margin-bottom:10px;background:#fffdf7";
+        const title = String((kBiz && r[kBiz]) || (kName && r[kName]) || "(बिना नाम)").trim();
+        const cur = kImg ? String(r[kImg] || "").trim() : "";
+        card.innerHTML = `<div style="font-weight:700;color:#7c2d12;margin-bottom:6px">${esc(title)}</div>`;
+        const holder = document.createElement("div"); holder.style.cssText = "margin-bottom:8px";
+        if (cur) {
+          if (/drive\.google\.com\/drive\/folders\//.test(cur)) holder.innerHTML = `<div style="font-size:12.5px;color:#b91c1c">⚠️ यहाँ Drive FOLDER का link है — नीचे से सीधे फोटो जोड़ें।</div>`;
+          else { const im = document.createElement("img"); im.src = toUrl(cur); im.alt = "विज्ञापन"; im.style.cssText = "max-width:100%;max-height:200px;border-radius:8px;border:1px solid #cbd5e1;display:block"; im.onerror = () => { im.replaceWith(Object.assign(document.createElement("div"), { textContent: "फोटो खुल नहीं रही (link / sharing जाँचें)", style: "font-size:12.5px;color:#b91c1c" })); }; holder.appendChild(im); }
+        } else holder.innerHTML = `<div style="font-size:12.5px;color:#64748b">अभी फोटो नहीं जुड़ी — (बिना फोटो के text ad बनेगा)</div>`;
+        card.appendChild(holder);
+        const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.display = "none"; card.appendChild(inp);
+        const up = document.createElement("button"); up.type = "button"; up.textContent = cur ? "🔄 फोटो बदलें" : "📷 फोटो चुनें"; up.style.cssText = "background:#15803d;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer";
+        up.onclick = () => inp.click(); card.appendChild(up);
+        if (cur) { const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "🗑 हटाएँ"; rm.style.cssText = "background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:13.5px;cursor:pointer;margin-left:8px"; rm.onclick = () => save(r, "", rm); card.appendChild(rm); }
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+          const t0 = up.textContent; up.disabled = true; up.textContent = "⏳ अपलोड...";
+          try {
+            const big = await compressImage_(f, [1600, 1280, 1000], [0.85, 0.75, 0.65], 1400000); if (!big) throw new Error("फोटो बहुत बड़ी है");
+            const ce = await callCrudBackend_({ action: "ensureColumn", sheet: "Vyapar", header: "AdImage" }); if (!ce || !ce.success) throw new Error((ce && ce.msg) || "AdImage column नहीं बन पाया");
+            const u = await callCrudBackend_({ action: "uploadImage", sheetName: "Vyapar", fileName: "ad_" + String(title).replace(/[^\w\u0900-\u097F-]+/g, "_").slice(0, 30) + "_" + Date.now() + ".jpg", mimeType: "image/jpeg", base64: big.split(",")[1] });
+            if (!u || !u.success || !u.url) throw new Error((u && u.msg) || "अपलोड नहीं हुआ");
+            await save(r, u.url, up);
+          } catch (err) { alert("❌ " + (err.message || err)); up.disabled = false; up.textContent = t0; }
+        };
+        body.appendChild(card);
+      });
+    };
+    const save = async (r, url, btn) => {
+      const idVal = idKey ? String(r[idKey] == null ? "" : r[idKey]).trim() : "";
+      if (!idKey || !idVal) { alert("❌ Vyapar sheet में ID (या Time) column चाहिए ताकि सही row मिले।"); if (btn) btn.disabled = false; return; }
+      if (rows.filter(x => String(x[idKey] == null ? "" : x[idKey]).trim() === idVal).length > 1) { alert("❌ इस row की " + idKey + " दूसरी row जैसी ही है (duplicate), इसलिए गलत row बदल सकती है।\n\nपहले duplicate rows हटाएँ, या sheet में हर row के लिए अलग ID column जोड़ें।"); if (btn) btn.disabled = false; return; }
+      try {
+        const er = await callCrudBackend_({ action: "editRow", sheetName: "Vyapar", idColumn: idKey, id: idVal, data: { [kImg || "AdImage"]: url } });
+        if (!er || !er.success) throw new Error((er && er.msg) || "sheet में सेव नहीं हुआ");
+        r[kImg || "AdImage"] = url; kImg = kImg || "AdImage"; delete CACHE["Vyapar"]; drawList(); alert(url ? "✅ फोटो जुड़ गई — अब निर्देशिका PDF में यह ad दिखेगा।" : "✅ फोटो हटा दी।");
+      } catch (err) { alert("❌ " + (err.message || err) + "\n\n(सबसे पक्का तरीका: Vyapar sheet में 'ID' column जोड़ना)"); if (btn) btn.disabled = false; }
+    };
+    body.innerHTML = '<p class="muted">⏳ Vyapar sheet लोड हो रही है...</p>';
+    try { rows = (await fetchSheet("Vyapar", true)) || []; } catch (e) { rows = []; }
+    if (!Array.isArray(rows) || !rows.length) { body.innerHTML = '<p class="muted">Vyapar sheet में कोई row नहीं मिली (या इसे पढ़ने की अनुमति नहीं है)।</p>'; return; }
+    keys = Object.keys(rows[0]); const kf = re => keys.find(k => re.test(String(k).trim())) || null;
+    idKey = kf(/^id$/i) || kf(/^(time|timestamp)$/i); kImg = kf(/^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i); kAd = kf(/^(ad|ads|advertisement|advertise|विज्ञापन)$/i);
+    kBiz = kf(/^(business|firm|फर्म|व्यवसाय)$/i); kName = kf(/^(name|नाम)$/i);
+    drawList();
   };
   /* ---- 🧾 खर्च के सभी बिल एक PDF में (वित्त वर्ष) ---- */
   window.exportBillsPdf_ = async function (fyStart, label, btn) {
