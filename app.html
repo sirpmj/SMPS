@@ -10786,7 +10786,7 @@ if ('serviceWorker' in navigator) {
         if (!er || !er.success) throw new Error((er && er.msg) || "sheet में सेव नहीं हुआ");
         r[kImg || "AdImage"] = url; kImg = kImg || "AdImage"; delete CACHE["Vyapar"]; drawList(); alert(url ? "✅ फोटो जुड़ गई — अब निर्देशिका PDF में यह ad दिखेगा।" : "✅ फोटो हटा दी।");
       } catch (err) {
-        if (url) { try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (ce) {} alert("⚠️ चरण 3/3 — फोटो Drive में अपलोड हो गई, पर sheet की AdImage में अपने-आप नहीं जुड़ पाई:\n" + (err.message || err) + "\n\nयह link COPY हो गया है — Vyapar sheet में इस row के AdImage में paste कर दें:\n" + url); }
+        if (url) { try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (ce) {} alert("⚠️ चरण 3/3 — फोटो Drive में अपलोड हो गई, पर sheet की AdImage में अपने-आप नहीं जुड़ पाई:\n" + (err.message || err) + (/अनुमति|permission|not allowed/i.test(String(err.message || err)) ? "\n\n👉 हल: Google Sheet के \"RoleAccess\" में एक row जोड़ें — Role: " + (currentUser?.role || "Admin") + " | Tab Name: Vyapar | Tab: all | CanView: YES | CanAction: VIEW,EDIT" : "") + "\n\nयह link COPY हो गया है — अभी के लिए Vyapar sheet में इस row के AdImage में paste कर दें:\n" + url); }
         else alert("❌ " + (err.message || err) + "\n\n(सबसे पक्का तरीका: Vyapar sheet में 'ID' column जोड़ना)");
         if (btn) { btn.disabled = false; btn.textContent = "📷 फोटो चुनें"; }
       }
