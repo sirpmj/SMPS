@@ -10773,7 +10773,7 @@ if ('serviceWorker' in navigator) {
     };
     const idProblem = r => {   // अपलोड से पहले ही जाँच, ताकि फोटो बेकार अपलोड न हो
       const idVal = idKey ? String(r[idKey] == null ? "" : r[idKey]).trim() : "";
-      if (!idKey || !idVal) return "❌ Vyapar sheet में ID (या Time) column चाहिए ताकि सही row मिले।";
+      if (!idKey || !idVal) return "❌ Vyapar sheet में ID (या Time) column चाहिए ताकि सही row मिले।\n\nइस sheet में मिले columns: " + (keys.join(", ") || "(कोई नहीं)") + (idKey ? "\n\n\"" + idKey + "\" column इस row में खाली है।" : "") + "\n\nहल: sheet में \"ID\" नाम का column जोड़ें और हर row में अलग ID (VYP001, VYP002…) लिखें।";
       if (rows.filter(x => String(x[idKey] == null ? "" : x[idKey]).trim() === idVal).length > 1) return "❌ इस row की " + idKey + " दूसरी row जैसी ही है (duplicate), इसलिए गलत row बदल सकती है।\n\nपहले duplicate rows हटाएँ, या sheet में हर row के लिए अलग ID column जोड़ें।";
       return "";
     };
@@ -10795,7 +10795,12 @@ if ('serviceWorker' in navigator) {
     try { rows = (await fetchSheet("Vyapar", true)) || []; } catch (e) { rows = []; }
     if (!Array.isArray(rows) || !rows.length) { body.innerHTML = '<p class="muted">Vyapar sheet में कोई row नहीं मिली (या इसे पढ़ने की अनुमति नहीं है)।</p>'; return; }
     keys = Object.keys(rows[0]); const kf = re => keys.find(k => re.test(String(k).trim())) || null;
-    idKey = kf(/^id$/i) || kf(/^(time|timestamp)$/i); kImg = kf(/^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i); kAd = kf(/^(ad|ads|advertisement|advertise|विज्ञापन)$/i);
+    /* row पहचानने वाला column: ID / Time जैसा, न मिले तो जिस column की सारी values अलग-अलग हों (Mobile / Business / Name) */
+    { const pats = [/^id$/i, /^(vyapar|ad|row|sr|serial)[ _\-.]*(id|no)\.?$/i, /^(time|timestamp|time[ _-]?stamp|date[ _-]?time)$/i, /time|timestamp/i, /^(mobile|phone|mob|मोबाइल)$/i, /^(business|firm|फर्म|व्यवसाय)$/i, /^(name|नाम)$/i];
+      const uniq = k => { const v = rows.map(x => String(x[k] == null ? "" : x[k]).trim()); return v.every(Boolean) && new Set(v).size === v.length; };
+      for (const re of pats) { const k = keys.find(k => re.test(String(k).trim()) && uniq(k)); if (k) { idKey = k; break; } }
+      if (!idKey) for (const re of pats) { const k = keys.find(k => re.test(String(k).trim())); if (k) { idKey = k; break; } } }
+    kImg = kf(/^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i); kAd = kf(/^(ad|ads|advertisement|advertise|विज्ञापन)$/i);
     kBiz = kf(/^(business|firm|फर्म|व्यवसाय)$/i); kName = kf(/^(name|नाम)$/i);
     drawList();
   };
