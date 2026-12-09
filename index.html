@@ -1200,21 +1200,41 @@ function qrGen() {
   new QRCode($("qrBox"), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
 }
 function closeQr() { $("qrModal").hidden = true; }
-/* 🖨️ UPI QR का साफ़-सुथरा Print (A4): समाज का नाम + बड़ा QR + UPI ID (+ राशि अगर भरी हो) */
+/* 🖨️ UPI QR का पूरे पन्ने (A4) Print: समाज का logo + नाम + बड़ा QR + UPI ID (+ राशि) + GPay / PhonePe / Paytm / BHIM */
 function printUpiQr_(url, name, upi, amt) {
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   if (typeof QRCode === "undefined") { alert("QR लाइब्रेरी लोड नहीं हुई — इंटरनेट जांचें।"); return; }
   const tmp = document.createElement("div"); tmp.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(tmp);
   let src = "";
-  try { new QRCode(tmp, { text: url, width: 720, height: 720, correctLevel: QRCode.CorrectLevel.M }); const cv = tmp.querySelector("canvas"), im0 = tmp.querySelector("img"); src = cv ? cv.toDataURL("image/png") : (im0 ? im0.src : ""); } catch (e) { console.error(e); }
+  try { new QRCode(tmp, { text: url, width: 1000, height: 1000, correctLevel: QRCode.CorrectLevel.M }); const cv = tmp.querySelector("canvas"), im0 = tmp.querySelector("img"); src = cv ? cv.toDataURL("image/png") : (im0 ? im0.src : ""); } catch (e) { console.error(e); }
   tmp.remove(); if (!src) { alert("QR नहीं बन पाया।"); return; }
   const a = +amt > 0 ? String(+amt).replace(/\.0+$/, "") : "";
+  let logo = ""; try { logo = new URL("Logo-512.png", location.href).href; } catch (e) {}
+  const FF = "font-family=\"Arial,Helvetica,sans-serif\"";
+  const chips = [
+    '<svg viewBox="0 0 120 48"><g fill="none" stroke-width="6"><path d="M24 11A13 13 0 0 0 11 24" stroke="#EA4335"/><path d="M11 24A13 13 0 0 0 24 37" stroke="#FBBC05"/><path d="M24 37A13 13 0 0 0 37 24" stroke="#34A853"/><path d="M37 24L24 24M37 24A13 13 0 0 0 33.2 14.8" stroke="#4285F4"/></g><text x="48" y="32" font-size="24" font-weight="700" fill="#5f6368" ' + FF + '>Pay</text></svg>',
+    '<svg viewBox="0 0 150 48"><circle cx="24" cy="24" r="19" fill="#5f259f"/><text x="24" y="31" font-size="19" font-weight="700" fill="#fff" text-anchor="middle" font-family="\'Noto Sans Devanagari\',Arial,sans-serif">पे</text><text x="50" y="32" font-size="22" font-weight="700" fill="#5f259f" ' + FF + '>PhonePe</text></svg>',
+    '<svg viewBox="0 0 118 48"><text x="4" y="34" font-size="30" font-weight="800" fill="#002E6E" ' + FF + '>Pay</text><text x="62" y="34" font-size="30" font-weight="800" fill="#00BAF2" ' + FF + '>tm</text></svg>',
+    '<svg viewBox="0 0 130 48"><path d="M6 36L20 10L28 36Z" fill="#F58220"/><path d="M18 36L32 10L40 36Z" fill="#00923F"/><text x="50" y="35" font-size="27" font-weight="800" fill="#1B2B5A" ' + FF + '>BHIM</text></svg>'
+  ].map(s => '<div class="chip">' + s + '</div>').join("");
+  const css = '@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Noto Sans Devanagari","Mukta",system-ui,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pg{position:relative;width:210mm;height:296mm;padding:13mm 14mm 11mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;overflow:hidden}' +
+    '.fr{position:absolute;inset:6mm;border:3px solid #9a3412;border-radius:20px}.fr2{position:absolute;inset:8.5mm;border:1px solid #d4a63a;border-radius:16px}' +
+    '.logo{width:27mm;height:27mm;border-radius:50%;border:3px solid #d4a63a;object-fit:cover;background:#fff}h1{margin:3mm 0 0;font-size:29px;color:#7c2d12;line-height:1.2}.reg{font-size:13px;color:#8a5a2b;margin-top:1mm}.sub{margin-top:3mm;font-size:19px;font-weight:700;color:#111}' +
+    '.qrw{display:inline-block;padding:9px;border:3px solid #d4a63a;border-radius:18px;background:#fff}.qrw img{width:118mm;height:118mm;display:block}' +
+    '.nm{font-size:22px;font-weight:700;letter-spacing:.3px}.upi{font-size:15px;color:#333;word-break:break-all;margin-top:1mm}.amt{margin-top:2mm;font-size:30px;font-weight:800;color:#7c2d12}' +
+    '.how{font-size:17px;color:#333;margin-bottom:3mm}.apps{display:flex;gap:10px;justify-content:center}.chip{border:1.5px solid #e5e7eb;border-radius:12px;padding:5px 12px;background:#fff;height:56px;display:flex;align-items:center}.chip svg{height:38px;width:auto}.ty{font-size:14px;color:#7c2d12;margin-top:3mm}';
   const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
   const d = fr.contentWindow.document; d.open();
-  d.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>UPI QR</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:"Noto Sans Devanagari","Mukta",system-ui,sans-serif;margin:0;text-align:center;color:#111}.box{border:3px solid #9a3412;border-radius:18px;padding:26px 18px 22px}h1{margin:0 0 4px;font-size:27px;color:#7c2d12}.sub{font-size:16px;color:#555;margin-bottom:16px}.qr{display:inline-block;padding:12px;border:2px solid #d4a63a;border-radius:14px}.qr img{width:380px;height:380px;display:block}h2{margin:18px 0 2px;font-size:21px;letter-spacing:.3px}.upi{font-size:15px;color:#333;word-break:break-all}.amt{margin-top:12px;font-size:28px;font-weight:700;color:#7c2d12}.how{margin-top:16px;font-size:16px;color:#444}.apps{margin-top:6px;font-size:13px;color:#777}</style></head><body><div class="box"><h1>श्री मेवाड़ प्रजापत समाज – वापी</h1><div class="sub">UPI से सहयोग / भुगतान करें</div><div class="qr"><img id="q" src="' + src + '"></div><h2>' + esc(name) + '</h2><div class="upi">UPI ID: ' + esc(upi) + '</div>' + (a ? '<div class="amt">राशि: ₹ ' + esc(a) + '</div>' : '') + '<div class="how">किसी भी UPI ऐप से QR स्कैन करें</div><div class="apps">GPay • PhonePe • Paytm • BHIM</div></div></body></html>');
+  d.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>UPI QR</title><style>' + css + '</style></head><body><div class="pg"><div class="fr"></div><div class="fr2"></div>' +
+    '<div>' + (logo ? '<img class="logo" src="' + logo + '" alt="">' : '') + '<h1>श्री मेवाड़ प्रजापत समाज – वापी</h1><div class="reg">पंजीकरण क्र.: A/1221</div><div class="sub">UPI से सहयोग / भुगतान करें — स्कैन करें</div></div>' +
+    '<div class="qrw"><img id="q" src="' + src + '" alt="UPI QR"></div>' +
+    '<div><div class="nm">' + esc(name) + '</div><div class="upi">UPI ID: ' + esc(upi) + '</div>' + (a ? '<div class="amt">राशि: ₹ ' + esc(a) + '</div>' : '') + '</div>' +
+    '<div><div class="how">किसी भी UPI ऐप से QR स्कैन करें</div><div class="apps">' + chips + '</div><div class="ty">🙏 धन्यवाद 🙏</div></div></div></body></html>');
   d.close();
   const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert("Print नहीं खुल पाया।"); } setTimeout(() => fr.remove(), 60000); };
-  const im = d.getElementById("q"); if (im.complete) setTimeout(go, 250); else im.onload = () => setTimeout(go, 250);
+  const imgs = Array.from(d.images); let left = imgs.length; const done = () => { if (--left <= 0) setTimeout(go, 300); };
+  if (!left) done(); else imgs.forEach(im => { if (im.complete) done(); else { im.onload = done; im.onerror = done; } });
 }
 $("qrPrint").onclick = () => { const a = parseFloat(String($("qrAmt").value).replace(/[^\d.]/g, "")), url = "upi://pay?pa=" + BANK.upi + "&pn=" + encodeURIComponent(BANK.name) + "&cu=INR" + (a > 0 ? "&am=" + a.toFixed(2) : ""); printUpiQr_(url, BANK.name, BANK.upi, a > 0 ? a : 0); };
 
