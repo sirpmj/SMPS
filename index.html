@@ -916,6 +916,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
     <input id="qrAmt" type="text" inputmode="decimal" placeholder="जैसे 1100" autocomplete="off">
     <p class="qs">GPay / PhonePe / Paytm से स्कैन करें</p>
     <a class="btn pri" id="qrApp" href="#">UPI ऐप में खोलें (मोबाइल)</a>
+    <button class="btn" id="qrPrint" type="button" style="margin-top:8px;width:100%">🖨️ QR Print करें</button>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -1199,6 +1200,23 @@ function qrGen() {
   new QRCode($("qrBox"), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
 }
 function closeQr() { $("qrModal").hidden = true; }
+/* 🖨️ UPI QR का साफ़-सुथरा Print (A4): समाज का नाम + बड़ा QR + UPI ID (+ राशि अगर भरी हो) */
+function printUpiQr_(url, name, upi, amt) {
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  if (typeof QRCode === "undefined") { alert("QR लाइब्रेरी लोड नहीं हुई — इंटरनेट जांचें।"); return; }
+  const tmp = document.createElement("div"); tmp.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(tmp);
+  let src = "";
+  try { new QRCode(tmp, { text: url, width: 720, height: 720, correctLevel: QRCode.CorrectLevel.M }); const cv = tmp.querySelector("canvas"), im0 = tmp.querySelector("img"); src = cv ? cv.toDataURL("image/png") : (im0 ? im0.src : ""); } catch (e) { console.error(e); }
+  tmp.remove(); if (!src) { alert("QR नहीं बन पाया।"); return; }
+  const a = +amt > 0 ? String(+amt).replace(/\.0+$/, "") : "";
+  const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
+  const d = fr.contentWindow.document; d.open();
+  d.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>UPI QR</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:"Noto Sans Devanagari","Mukta",system-ui,sans-serif;margin:0;text-align:center;color:#111}.box{border:3px solid #9a3412;border-radius:18px;padding:26px 18px 22px}h1{margin:0 0 4px;font-size:27px;color:#7c2d12}.sub{font-size:16px;color:#555;margin-bottom:16px}.qr{display:inline-block;padding:12px;border:2px solid #d4a63a;border-radius:14px}.qr img{width:380px;height:380px;display:block}h2{margin:18px 0 2px;font-size:21px;letter-spacing:.3px}.upi{font-size:15px;color:#333;word-break:break-all}.amt{margin-top:12px;font-size:28px;font-weight:700;color:#7c2d12}.how{margin-top:16px;font-size:16px;color:#444}.apps{margin-top:6px;font-size:13px;color:#777}</style></head><body><div class="box"><h1>श्री मेवाड़ प्रजापत समाज – वापी</h1><div class="sub">UPI से सहयोग / भुगतान करें</div><div class="qr"><img id="q" src="' + src + '"></div><h2>' + esc(name) + '</h2><div class="upi">UPI ID: ' + esc(upi) + '</div>' + (a ? '<div class="amt">राशि: ₹ ' + esc(a) + '</div>' : '') + '<div class="how">किसी भी UPI ऐप से QR स्कैन करें</div><div class="apps">GPay • PhonePe • Paytm • BHIM</div></div></body></html>');
+  d.close();
+  const go = () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { alert("Print नहीं खुल पाया।"); } setTimeout(() => fr.remove(), 60000); };
+  const im = d.getElementById("q"); if (im.complete) setTimeout(go, 250); else im.onload = () => setTimeout(go, 250);
+}
+$("qrPrint").onclick = () => { const a = parseFloat(String($("qrAmt").value).replace(/[^\d.]/g, "")), url = "upi://pay?pa=" + BANK.upi + "&pn=" + encodeURIComponent(BANK.name) + "&cu=INR" + (a > 0 ? "&am=" + a.toFixed(2) : ""); printUpiQr_(url, BANK.name, BANK.upi, a > 0 ? a : 0); };
 
 /* सहयोग करें: mobile par seedha UPI app, desktop par QR; app na khule to Sahyog section */
 document.addEventListener("click", e => {
