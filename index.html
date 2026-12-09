@@ -1547,6 +1547,9 @@ async function load() {
   try { drawPratibha(pratibhaSheet, S); } catch (e) { console.error("drawPratibha", e); }
   /* सपरिवार आने की सूचना: Settings ShowRsvp = TRUE tabhi button dikhega */
   if ($("evRsvp")) $("evRsvp").hidden = !on(S.ShowRsvp);
+    /* "प्रतिभा सम्मान: नाम दें" बटन: Settings में ShowTalentEntry = FALSE लिख दें तो छिप जाता है (खाली / TRUE = दिखे) */
+    if ($("evTalent")) $("evTalent").hidden = /^(false|no|0|hide|band|nahi)$/i.test(String(S.ShowTalentEntry || "").trim());
+    { const pa = document.querySelector(".pst-a"); if (pa) pa.hidden = !pa.querySelector("button:not([hidden])"); }
 
   /* कार्यकारिणी / सलाहकार */
   const adv = [], off = [];
