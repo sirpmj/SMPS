@@ -661,7 +661,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .adsl { position: relative; }
 .adsl-t { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 4px 2px 10px; }
 .adsl-t::-webkit-scrollbar { display: none; }
-.ad-s { flex: 0 0 100%; scroll-snap-align: center; background: var(--surface); border: 1.5px solid #d4a63a; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+.ad-s { flex: 0 0 100%; scroll-snap-align: start; background: var(--surface); border: 1.5px solid #d4a63a; border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
 @media (min-width: 900px) { .ad-s { flex-basis: calc(50% - 7px); } }
 .ad-s .ad-img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--tint); }
 .ad-s .ad-tx { padding: 18px 18px 14px; text-align: center; flex: 1; background: linear-gradient(#fffdf7, #fdf3dc); color: #3b2a1a; }
@@ -1594,40 +1594,48 @@ function drawAds(rows, S) {
   }).join("");
   sec.hidden = false;
   const D = $("adslD"), n = list.length, slides = Array.from(T.children);
-  D.innerHTML = n > 1 ? list.map((_, i) => '<i data-i="' + i + '"></i>').join("") : "";
-  $("adslP").hidden = $("adslN").hidden = n < 2;
-  const cur = () => { const w = slides[0].offsetWidth + 14; return Math.max(0, Math.min(n - 1, Math.round(T.scrollLeft / w))); };
-  const go = i => { const w = slides[0].offsetWidth + 14; T.scrollTo({ left: ((i % n) + n) % n * w, behavior: "smooth" }); };
-  const mark = () => { const c = cur(); Array.from(D.children).forEach((d, i) => d.classList.toggle("on", i === c)); };
-  T.addEventListener("scroll", () => { clearTimeout(T._t); T._t = setTimeout(mark, 80); }); mark();
+  const step = () => slides[0].offsetWidth + 14;                                         // एक card + gap
+  const per = () => Math.max(1, Math.floor((T.clientWidth + 14) / step() + 0.05));      // एक बार में कितने card दिखते हैं (फोन 1, कंप्यूटर 2)
+  const pages = () => Math.max(1, n - per() + 1);
+  const cur = () => Math.max(0, Math.min(pages() - 1, Math.round(T.scrollLeft / step())));
+  const go = i => { const pg = pages(); T.scrollTo({ left: (((i % pg) + pg) % pg) * step(), behavior: "smooth" }); };
+  const paint = () => { const pg = pages(); D.innerHTML = pg > 1 ? Array.from({ length: pg }, (_, k) => '<i data-i="' + k + '"></i>').join("") : ""; $("adslP").hidden = $("adslN").hidden = pg < 2; const c = cur(); Array.from(D.children).forEach((d, k) => d.classList.toggle("on", k === c)); };
+  paint();
+  T.addEventListener("scroll", () => { clearTimeout(T._t); T._t = setTimeout(() => { const c = cur(); Array.from(D.children).forEach((d, k) => d.classList.toggle("on", k === c)); }, 60); });
+  window.addEventListener("resize", () => { clearTimeout(T._r); T._r = setTimeout(paint, 200); });
   $("adslP").onclick = () => go(cur() - 1); $("adslN").onclick = () => go(cur() + 1);
   D.onclick = e => { const d = e.target.closest("i[data-i]"); if (d) go(+d.dataset.i); };
-  let hold = false; ["mouseenter", "touchstart", "focusin"].forEach(ev => sec.addEventListener(ev, () => { hold = true; })); ["mouseleave", "touchend", "focusout"].forEach(ev => sec.addEventListener(ev, () => { setTimeout(() => { hold = false; }, 2500); }));
-  if (n > 1 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (!hold && !document.hidden) { const c = cur(), w = slides[0].offsetWidth + 14, atEnd = T.scrollLeft + T.clientWidth >= T.scrollWidth - 4; go(atEnd ? 0 : c + 1); } }, 5000);
+  let hold = false; ["touchstart", "focusin"].forEach(ev => sec.addEventListener(ev, () => { hold = true; })); ["touchend", "focusout"].forEach(ev => sec.addEventListener(ev, () => { setTimeout(() => { hold = false; }, 4000); }));
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { if (pages() > 1 && !hold && !document.hidden) go(cur() + 1); }, 5000);
 }
-/* ---- 💰 सहयोग progress: Settings में ShowFund = TRUE, FundTarget, FundCollected (न हों तो Boli sheet के Pledged/Paid column से), FundTitle, FundNote, FundYear ---- */
+/* ---- 💰 सहयोग progress (राशि नहीं, सिर्फ़ bar + %): Settings में ShowFund = TRUE, FundPercent (सीधा %, जैसे 64) या FundTarget + FundCollected (न हों तो Boli sheet के Pledged/Paid से),
+        FundTitle, FundNote, FundYear. राशि भी दिखानी हो तो FundShowAmount = TRUE ---- */
 function drawFund(S, boliRows) {
   const box = $("fundBar"); if (!box) return;
   if (!on(S.ShowFund)) { box.hidden = true; return; }
   const num = v => parseFloat(String(v == null ? "" : v).replace(/[^\d.]/g, "")) || 0, inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
-  let target = num(S.FundTarget), got = num(S.FundCollected);
-  if (!target || !got) {
-    let tp = 0, pd = 0; const fy = String(S.FundYear || "").trim();
-    (Array.isArray(boliRows) ? boliRows : []).forEach(r => {
-      const id = String(r.ID || r.Id || ""); if (fy && id.indexOf(fy) < 0) return;
-      const kp = Object.keys(r).find(k => /^(pledged|total|amount|कुल)( ?boli)?$/i.test(k.trim())), kd = Object.keys(r).find(k => /^(paid|received|जमा)( ?boli)?$/i.test(k.trim()));
-      if (kp) tp += num(r[kp]); if (kd) pd += num(r[kd]);
-    });
-    if (!target) target = tp; if (!got) got = pd;
+  let pct = 0, target = 0, got = 0;
+  const fp = num(S.FundPercent);
+  if (fp > 0) pct = Math.min(100, Math.round(fp));
+  else {
+    target = num(S.FundTarget); got = num(S.FundCollected);
+    if (!target || !got) {
+      let tp = 0, pd = 0; const fy = String(S.FundYear || "").trim();
+      (Array.isArray(boliRows) ? boliRows : []).forEach(r => {
+        const id = String(r.ID || r.Id || ""); if (fy && id.indexOf(fy) < 0) return;
+        const kp = Object.keys(r).find(k => /^(pledged|total|amount|कुल)( ?boli)?$/i.test(k.trim())), kd = Object.keys(r).find(k => /^(paid|received|जमा)( ?boli)?$/i.test(k.trim()));
+        if (kp) tp += num(r[kp]); if (kd) pd += num(r[kd]);
+      });
+      if (!target) target = tp; if (!got) got = pd;
+    }
+    if (!(target > 0)) { box.hidden = true; return; }
+    pct = Math.max(0, Math.min(100, Math.round(got * 100 / target)));
   }
-  if (!(target > 0)) { box.hidden = true; return; }
-  const pct = Math.max(0, Math.min(100, Math.round(got * 100 / target)));
   $("fundTitle").textContent = S.FundTitle || "इस बार का सहयोग";
-  $("fundAmt").textContent = inr(got) + " / " + inr(target) + " (" + pct + "%)";
+  $("fundAmt").textContent = pct + "% पूरा" + (on(S.FundShowAmount) && target > 0 ? " · " + inr(got) + " / " + inr(target) : "");
   $("fundSub").textContent = S.FundNote || (pct >= 100 ? "🙏 लक्ष्य पूरा हुआ — सभी सहयोगियों का हृदय से आभार।" : "आपके सहयोग से हम लक्ष्य के क़रीब हैं 🙏");
   box.hidden = false; requestAnimationFrame(() => { $("fundFill").style.width = pct + "%"; });
 }
-
 /* ---- Sab data load karke render ---- */
 async function load() {
   const [home, meet, ann, news, _mUnused, set, phSheet, safarSheet, boliSheet, vyaparSheet, pratibhaSheet] = await Promise.all(["HomeStructure","Meetings","Announcements","News","Members","Settings","Photos","Safar","Boli","Vyapar","Pratibha"].map(sheet));
