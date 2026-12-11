@@ -2245,6 +2245,7 @@ window.loadLib_ = (function () {
     <button id="shareCardBtn" type="button" onclick="window.open('share.html','_blank')" title="WhatsApp लिंक कार्ड बनाएँ (कार्यक्रम / सूचना के लिए अलग नाम-फोटो वाला लिंक)" style="display:none;background:#7c3aed;color:#fff;border:none">🔗 लिंक कार्ड</button>
     <button id="myProfBtn" type="button" onclick="openMyProfile_()" title="मेरी जानकारी — देखें / सुधारें, मेरा कार्ड" style="background:#b45309;color:#fff;border:none">👤 मेरी जानकारी</button>
     <button id="myAcctBtn" type="button" onclick="openMyAccount_()" title="मेरा हिसाब — बोली / दान / रसीदें" style="background:#0f766e;color:#fff;border:none">💳 मेरा हिसाब</button>
+<button id="upiQrTop" type="button" title="UPI QR कोड / सहयोग (Print भी)" style="background:#0b63d6;color:#fff;border:none">📷 UPI QR</button>
     <button id="logoutBtn">🔙 Logout</button>
   </div>
 
@@ -4608,7 +4609,7 @@ function printUpiQr_(url, name, upi, amt) {
   const imgs = Array.from(d.images); let left = imgs.length; const done = () => { if (--left <= 0) setTimeout(go, 300); };
   if (!left) done(); else imgs.forEach(im => { if (im.complete) done(); else { im.onload = done; im.onerror = done; } });
 }
-document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#upiQrBtn,#upiQrLogin")) openUpiQr_(); });
+document.addEventListener("click", function (e) { if (e.target && e.target.closest && e.target.closest("#upiQrBtn,#upiQrLogin,#upiQrTop")) openUpiQr_(); });
 
 // ---- Dark mode + Install ----
 (function () {
@@ -6868,6 +6869,18 @@ function getNotesKey_(row) {
 }
 // Member anon ho aur Notes mein naam ho to wahi naam dikhao
 /* 🏷️ बोली / दान में "अलग नाम" (एक से ज़्यादा भी): sheet में वैकल्पिक column — Boli Name / Donation Name / Display Name / बोली का नाम / दान का नाम. Member वाला नाम हिसाब-लिंक के लिए वैसा ही रहता है */
+/* 📅 विज्ञापन की तारीख: Vyapar sheet के StartDate / EndDate — तारीख निकलते ही विज्ञापन PDF से अपने-आप हट जाता है */
+function adDate_(v) {
+  const t = String(v == null ? "" : v).trim(); if (!t) return null;
+  let m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(t); return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+}
+function adActive_(r) {
+  const g = re => { const k = Object.keys(r).find(k => re.test(String(k).trim())); return k ? r[k] : ""; };
+  const s0 = adDate_(g(/^(start ?date|start|from|शुरू|शुरुआत)$/i)), e0 = adDate_(g(/^(end ?date|end|to|expiry|expire|valid ?till|अंतिम ?तिथि|समाप्ति)$/i)), n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return (!s0 || t >= s0) && (!e0 || t <= e0);
+}
 function altNameOf_(row) {
   if (!row) return "";
   for (const k in row) { if (/^((boli|donation|donor|display|joint|other|extra|दाता|बोली|दान|अन्य|और)[ _\-]*(का|के)?[ _\-]*(names?|naam|nam|नाम)|name[ _\-]*on[ _\-]*(boli|donation|receipt))$/i.test(String(k).trim())) { const v = String(row[k] == null ? "" : row[k]).trim(); if (v) return v; } }
@@ -7967,6 +7980,9 @@ rows += rowItem("गोत्र  ", rec["Gotra"] || "");
     ib.textContent = "🖼️ इमेज (शेयर)"; ib.style.display = "";
     ib.textContent = currentTab === "Members" ? "🖼️ सदस्य कार्ड (इमेज)" : "🖼️ इमेज (शेयर)";
     ib.onclick = () => { if (window.receiptImage_) window.receiptImage_(heading, rows, currentTab === "Members" ? { footer: "यह सदस्य कार्ड श्री मेवाड़ प्रजापत समाज, वापी की ऐप से बनाया गया है।", file: "SMPS_member_" } : undefined); }; }
+  { let pb = el("popupPdfBtn"); if (!pb) { pb = document.createElement("button"); pb.id = "popupPdfBtn"; pb.type = "button"; el("popupPrintBtn").parentNode.insertBefore(pb, el("popupPrintBtn")); }
+    const okTab = /^(Boli|Donation|Receipts|Fund Ledger|Expenses)$/i.test(currentTab); pb.style.display = okTab ? "" : "none"; pb.textContent = "📄 रसीद PDF (WhatsApp)";
+    pb.onclick = () => { if (window.receiptPdf_) window.receiptPdf_(heading, rows); }; }
   el("popupCloseBtn").onclick = () => {
     el("receiptPopup").style.display = "none";
   };
@@ -10331,6 +10347,51 @@ if ('serviceWorker' in navigator) {
     const blob = new Blob([bytes], { type: "application/pdf" }), url = URL.createObjectURL(blob), l = document.createElement("a");
     l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
+
+  /* ---- 📄 रसीद PDF (logo + सारी जानकारी + हस्ताक्षर) — मोबाइल पर सीधे WhatsApp / Share, कंप्यूटर पर download ---- */
+  window.receiptPdf_ = async function (heading, rowsHtml, opt) {
+    opt = opt || {};
+    try {
+      await ensureFonts_();
+      const doc = new DOMParser().parseFromString("<table>" + rowsHtml + "</table>", "text/html");
+      const pairs = [...doc.querySelectorAll("tr")].map(tr => { const td = tr.querySelectorAll("td"); return [(td[0] ? td[0].textContent : "").replace(/\s+/g, " ").trim(), (td[1] ? td[1].textContent : "").replace(/\s+/g, " ").trim()]; }).filter(p => p[0] && p[1]);
+      const logo = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = new URL("Logo-512.png", location.href).href; });
+      let logoOk = logo; if (logo) { try { const t = document.createElement("canvas"); t.width = t.height = 8; t.getContext("2d").drawImage(logo, 0, 0, 8, 8); t.toDataURL(); } catch (e) { logoOk = null; } }   // logo से canvas "tainted" हो तो logo छोड़कर भी PDF बने
+      const pdf = PdfBuilder_({ landscape: false, pw: 559, ph: 794, bare: true });
+      pdf.run(b => {
+        const W = b.PW, x0 = b.M.l, w = b.w, cx = W / 2, g = b.cx();
+        b.rect(x0 - 8, 20, w + 16, b.PH - 40, null, "#9a3412"); b.rect(x0 - 5, 23, w + 10, b.PH - 46, null, "#d4a63a");
+        if (!b.dry) {
+          if (logoOk) { g.save(); g.beginPath(); g.arc(cx, 76, 34, 0, 7); g.clip(); g.drawImage(logoOk, cx - 34, 42, 68, 68); g.restore(); g.strokeStyle = "#d4a63a"; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, 76, 35, 0, 7); g.stroke(); }
+        }
+        b.text("श्री मेवाड़ प्रजापत समाज – वापी", cx, 134, 22, 700, "#7c2d12", "center");
+        b.text("पंजीकृत संस्था · Reg No: " + (SETTINGS?.OrgReg || "A/1221"), cx, 154, 12, 500, "#8a5a2b", "center");
+        if (!b.dry) { g.fillStyle = "#9a3412"; g.fillRect(cx - 120, 168, 240, 30); g.fillStyle = "#d4a63a"; g.fillRect(cx - 120, 198, 240, 3); }
+        b.text("रसीद / RECEIPT", cx, 189, 16, 700, "#fff", "center");
+        b.text(heading || "", cx, 224, 14, 600, "#475569", "center");
+        b.y = 240;
+        const lw = 150, vw = w - lw - 24, sz = 13.5, lh = 20;
+        pairs.forEach((p, i) => {
+          const vl = pdfWrap_(b.mf(sz, 600), p[1], vw), kl = pdfWrap_(b.mf(12.5, 600), p[0], lw - 14), n = Math.max(vl.length, kl.length), h = n * lh + 12;
+          b.ensure(h + 150);
+          if (i % 2 === 0) b.rect(x0, b.y, w, h, "#fdf6e8");
+          kl.forEach((t, k) => b.text(t, x0 + 10, b.y + 19 + k * lh, 12.5, 600, "#7c5a2b"));
+          vl.forEach((t, k) => b.text(t, x0 + lw + 6, b.y + 19 + k * lh, sz, 600, "#111827"));
+          b.y += h;
+        });
+        b.line(x0, b.y, x0 + w, b.y, "#d4a63a", 1.2);
+        const sy = Math.max(b.y + 70, b.PH - 150);
+        b.line(x0 + 10, sy, x0 + 160, sy, "#64748b", 1); b.text("प्राप्तकर्ता / कोषाध्यक्ष", x0 + 85, sy + 16, 11.5, 500, "#475569", "center");
+        b.line(x0 + w - 160, sy, x0 + w - 10, sy, "#64748b", 1); b.text("अध्यक्ष", x0 + w - 85, sy + 16, 11.5, 500, "#475569", "center");
+        b.text(opt.footer || "यह रसीद श्री मेवाड़ प्रजापत समाज, वापी की ऐप से बनाई गई है।", cx, b.PH - 52, 11, 500, "#64748b", "center");
+        b.text("🙏 धन्यवाद — जय श्रीयादे माता की 🙏", cx, b.PH - 34, 13, 700, "#7c2d12", "center");
+      });
+      const bytes = pdf.pdfBytes(), fname = (opt.file || "SMPS_receipt_") + pdfDay_() + ".pdf";
+      const file = new File([bytes], fname, { type: "application/pdf" });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: heading }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      window.pdfSave_(bytes, fname);
+    } catch (e) { console.error(e); alert("रसीद PDF नहीं बन पाई: " + (e.message || e)); }
+  };
   const pdfDay_ = () => { const d = new Date(), z = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); };
   const pdfName_ = s => String(s || "report").replace(/[^\w\u0900-\u097F]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "report";
 
@@ -10482,7 +10543,7 @@ if ('serviceWorker' in navigator) {
       const adImgUrl = u => { u = String(u || "").trim(); if (!u) return ""; const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]+)/) || u.match(/lh3\.googleusercontent\.com\/d\/([\w-]+)/); return m ? "https://lh3.googleusercontent.com/d/" + m[1] : u; };
       const adLoad = src => new Promise(res => { if (!src) return res(null); const im = new Image(), to = setTimeout(() => res(null), 12000); im.crossOrigin = "anonymous"; im.onload = () => { clearTimeout(to); res(im.naturalWidth ? im : null); }; im.onerror = () => { clearTimeout(to); res(null); }; im.src = src; });
       let vyRows = []; try { vyRows = await fetchSheet("Vyapar"); } catch (x) { console.warn("Vyapar sheet", x); }
-      const adsAll = (Array.isArray(vyRows) ? vyRows : []).filter(r => adTrue(adPick(r, /^(ad|ads|advertisement|advertise|विज्ञापन)$/i))).map(r => ({
+      const adsAll = (Array.isArray(vyRows) ? vyRows : []).filter(r => adTrue(adPick(r, /^(ad|ads|advertisement|advertise|विज्ञापन)$/i)) && adActive_(r)).map(r => ({
         biz: adPick(r, /^(business|firm|फर्म|व्यवसाय)$/i), name: adPick(r, /^(name|नाम)$/i), cat: adPick(r, /^(category|श्रेणी)$/i), city: adPick(r, /^(city|शहर)$/i),
         mob: fm(adPick(r, /^(mobile|mob|phone|मोबाइल)$/i)), email: adPick(r, /^(e-?mail|email ?id|ईमेल)$/i), web: adPick(r, /^(website|web ?site|web|site|url|वेबसाइट)$/i).replace(/^https?:\/\//i, "").replace(/\/$/, ""), det: adPick(r, /^(details|detail|विवरण)$/i),
         imgUrl: adImgUrl(adPick(r, /^(ad ?image|ad ?photo|ad ?img|ad ?link|विज्ञापन ?(फोटो|चित्र))$/i)), full: /^(full|poora|पूरा)/i.test(adPick(r, /^ad ?size$/i)), img: null
