@@ -10886,8 +10886,18 @@ if ('serviceWorker' in navigator) {
         if (!er || !er.success) throw new Error((er && er.msg) || "sheet में सेव नहीं हुआ");
         r[kImg || "AdImage"] = url; kImg = kImg || "AdImage"; delete CACHE["Vyapar"]; drawList(); alert(url ? "✅ फोटो जुड़ गई — अब निर्देशिका PDF में यह ad दिखेगा।" : "✅ फोटो हटा दी।");
       } catch (err) {
-        if (url) { try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (ce) {} alert("⚠️ चरण 3/3 — फोटो Drive में अपलोड हो गई, पर sheet की AdImage में अपने-आप नहीं जुड़ पाई:\n" + (err.message || err) + (/अनुमति|permission|not allowed/i.test(String(err.message || err)) ? "\n\n👉 हल: Google Sheet के \"RoleAccess\" में एक row जोड़ें — Role: " + (currentUser?.role || "Admin") + " | Tab Name: Vyapar | Tab: all | CanView: YES | CanAction: VIEW,EDIT" : "") + "\n\nयह link COPY हो गया है — अभी के लिए Vyapar sheet में इस row के AdImage में paste कर दें:\n" + url); }
-        else alert("❌ " + (err.message || err) + "\n\n(सबसे पक्का तरीका: Vyapar sheet में 'ID' column जोड़ना)");
+        if (url) {
+          try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (ce) {}
+          const em = String(err.message || err), codeBlock = /direct edit|allowed nahi/i.test(em), roleBlock = /अनुमति|permission|not allowed/i.test(em);
+          const dm = openModal_("⚠️ फोटो अपलोड हुई, पर sheet में नहीं जुड़ी");   // ये box तब तक रुका रहता है जब तक आप बंद न करें
+          dm.body.innerHTML = '<p style="margin:0 0 8px">✅ फोटो Drive में चढ़ गई। ❌ पर Vyapar sheet की <b>AdImage</b> में अपने-आप नहीं जुड़ पाई:</p><p style="margin:0 0 10px;color:#b91c1c;font-size:13.5px">' + esc(em) + '</p>' +
+            (codeBlock ? '<p style="margin:0 0 10px;font-size:13.5px">👉 <b>हल (एक बार):</b> Apps Script के <b>Code.gs</b> में "direct edit allowed nahi" लिखा हिस्सा खोजकर editable sheets की list में <b>Vyapar</b> जोड़ें (जैसे News / Notices जुड़े हैं)। फिर ये button सीधे काम करेगा।</p>' : roleBlock ? '<p style="margin:0 0 10px;font-size:13.5px">👉 <b>हल:</b> Google Sheet के <b>RoleAccess</b> में row जोड़ें — Vyapar | all | YES | VIEW,EDIT</p>' : "") +
+            '<p style="margin:0 0 4px;font-size:13.5px">अभी के लिए ये link <b>Vyapar sheet में इस row के AdImage</b> में paste करें:</p>' +
+            '<input id="adLinkBox" readonly style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px" value="' + esc(url) + '">';
+          const cp = modalBtn_("📋 Link copy करें", "#15803d", () => { const bx = dm.body.querySelector("#adLinkBox"); bx.focus(); bx.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e1) {} try { navigator.clipboard && navigator.clipboard.writeText(url); ok = true; } catch (e2) {} cp.textContent = ok ? "✅ Copy हो गया" : "Ctrl+C दबाएँ"; });
+          dm.foot.appendChild(cp); dm.foot.appendChild(modalBtn_("बंद करें", "#64748b", () => dm.close()));
+          setTimeout(() => { const bx = dm.body.querySelector("#adLinkBox"); if (bx) { bx.focus(); bx.select(); } }, 80);
+        } else alert("❌ " + (err.message || err) + "\n\n(सबसे पक्का तरीका: Vyapar sheet में 'ID' column जोड़ना)");
         if (btn) { btn.disabled = false; btn.textContent = "📷 फोटो चुनें"; }
       }
     };

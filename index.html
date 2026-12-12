@@ -686,7 +686,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .fund-s { font-size: 13.5px; color: var(--mut); }
 
 /* ---- बगल का (left / right) विज्ञापन: Settings AdsSide = LEFT या RIGHT ---- */
-.sad { display: none; position: fixed; top: 120px; width: 176px; z-index: 50; background: var(--surface); border: 1.5px solid #d4a63a; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.sad { display: none; position: fixed; top: 120px; width: var(--sadw, 190px); z-index: 50; background: var(--surface); border: 1.5px solid #d4a63a; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
 .sad.l { left: 12px; } .sad.r { right: 12px; }
 .sad-x { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.5); color: #fff; font-size: 12px; line-height: 1; cursor: pointer; z-index: 2; }
 .sad-k { font-size: 10.5px; font-weight: 700; color: #b8860b; text-align: center; padding: 5px 0 3px; letter-spacing: .4px; background: #fffdf7; }
@@ -698,7 +698,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .sad .sad-a a { min-height: 28px; display: inline-flex; align-items: center; padding: 0 9px; border-radius: 8px; background: #fff; color: #7c2d12; font-size: 12px; font-weight: 700; text-decoration: none; }
 .sad .sad-a a.g { background: #159443; color: #fff; }
 @media (min-width: 1024px) { .sad { display: block; } }
-@media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; width: 168px; } }
+@media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; } }
 </style>
 
 <style>
@@ -1634,6 +1634,10 @@ function sideAd_(list, S) {
   const el = document.createElement("aside"); el.id = "sideAd"; el.className = "sad " + (side === "LEFT" ? "l" : "r"); el.setAttribute("aria-label", "विज्ञापन");
   el.innerHTML = '<button class="sad-x" type="button" aria-label="बंद करें">✕</button><div class="sad-k">विज्ञापन</div><div id="sadB"></div>';
   document.body.appendChild(el);
+  /* आकार: Settings AdsSideWidth = पिक्सेल (120–360, जैसे 230) या AdsSideSize = SMALL / MEDIUM / LARGE / XL — बड़ी screen पर content से टकराए नहीं, इसलिए जगह के हिसाब से अपने-आप सीमित */
+  const px = parseFloat(String(S.AdsSideWidth || "").replace(/[^\d.]/g, "")), mapW = { SMALL: 150, MEDIUM: 190, LARGE: 240, XL: 300 }, want = px > 0 ? Math.max(120, Math.min(360, px)) : (mapW[String(S.AdsSideSize || "").trim().toUpperCase()] || 190);
+  const fit = () => { const room = Math.floor((innerWidth - 1160) / 2) - 24; el.style.setProperty("--sadw", (innerWidth >= 1560 ? Math.max(120, Math.min(want, room)) : want) + "px"); };
+  fit(); window.addEventListener("resize", fit);
   let i = 0;
   const show = () => {
     const x = list[i % list.length], title = x.b || x.n, wa = x.m ? "https://wa.me/91" + x.m : "";
