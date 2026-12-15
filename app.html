@@ -10948,28 +10948,23 @@ if ('serviceWorker' in navigator) {
     const out = document.createElement("div"); wrap.appendChild(q); wrap.appendChild(out); body.innerHTML = ""; body.appendChild(wrap);
     if (!list.length) { body.innerHTML = '<p style="margin:0 0 8px"><b>Sheet "' + esc(used) + '" मिली, पर पढ़ने लायक संपर्क नहीं मिले।</b></p><p style="margin:0 0 6px;font-size:13.5px;color:#334155">ऐप को sheet के ये columns दिखे: <b>' + esc(keys.join(" | ")) + '</b></p><p style="margin:0;font-size:13.5px;color:#334155">जरूरी: <b>नाम</b> और 10 अंक का <b>मोबाइल</b> भरा हो, और पहली पंक्ति में column के नाम ठीक वही हों (क्रम | शहर / गाँव | नाम | मोबाइल)।</p>'; return; }
     const st = document.createElement("style");
-    st.textContent = ".ct-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;padding:7px 12px;background:#f5f3ff;border-left:4px solid #7c3aed;border-radius:8px;font-weight:700;color:#5b21b6;font-size:15px}" +
-      ".ct-h small{font-weight:600;color:#7c3aed;font-size:12.5px}" +
-      ".ct-card{display:grid;grid-template-columns:46px 1fr auto;gap:4px 12px;align-items:center;padding:11px 12px;margin-bottom:8px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.06)}" +
-      ".ct-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;grid-row:span 2}" +
-      ".ct-nm{font-weight:700;font-size:16.5px;color:#0f172a;line-height:1.3;align-self:end}" +
-      ".ct-rl{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:600;vertical-align:middle}" +
-      ".ct-no{font-size:15px;font-weight:600;color:#334155;letter-spacing:.4px;align-self:start}" +
-      ".ct-bt{display:flex;gap:8px;grid-column:3;grid-row:1 / span 2}" +
-      ".ct-bt a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 13px;border-radius:10px;color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}" +
-      ".ct-bt a.c{background:#0b63d6}.ct-bt a.w{background:#15803d}" +
-      "@media (max-width:480px){.ct-card{grid-template-columns:46px 1fr}.ct-bt{grid-column:1 / -1;grid-row:auto;margin-top:6px}.ct-bt a{flex:1;min-height:42px}}";
+    st.textContent = ".ct-row{display:flex;align-items:center;gap:7px;padding:6px 4px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-size:14px}" +
+      ".ct-row:nth-child(even){background:#f8fafc}" +
+      ".ct-c{flex:0 0 22%;max-width:130px;overflow:hidden;text-overflow:ellipsis;color:#6d28d9;font-weight:600;font-size:13px}" +
+      ".ct-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#0f172a}" +
+      ".ct-n i{font-style:normal;font-weight:500;color:#64748b;font-size:12.5px}" +
+      ".ct-m{flex:0 0 auto;font-weight:600;color:#334155;font-size:13.5px;letter-spacing:.2px}" +
+      ".ct-b{flex:0 0 auto;display:flex;gap:5px}" +
+      ".ct-b a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;color:#fff;font-size:16px;text-decoration:none}" +
+      ".ct-b a.c{background:#0b63d6}.ct-b a.w{background:#15803d}" +
+      "@media (max-width:480px){.ct-row{font-size:13px;gap:5px}.ct-c{flex-basis:20%;font-size:12px}.ct-m{font-size:12.5px;letter-spacing:0}.ct-b a{width:32px;height:32px}}";
     wrap.appendChild(st);
-    const ini = nm => { const t = String(nm).replace(/^(श्री|श्रीमती|श्रीमान)\s*/, "").trim(); try { return Array.from(new Intl.Segmenter("hi", { granularity: "grapheme" }).segment(t))[0].segment; } catch (e) { return Array.from(t)[0] || "•"; } };
     const draw = () => {
       const t = q.value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
       if (!f.length) { out.innerHTML = '<p class="muted">कोई संपर्क नहीं मिला।</p>'; return; }
-      const groups = [], idx = {};
-      f.forEach(x => { const c = x.city || "अन्य"; if (!(c in idx)) { idx[c] = groups.length; groups.push({ c, items: [] }); } groups[idx[c]].items.push(x); });
-      out.innerHTML = '<div style="font-size:12.5px;color:#64748b;margin-bottom:2px">' + f.length + " संपर्क · " + groups.length + " शहर / गाँव</div>" + groups.map(g =>
-        '<div class="ct-h"><span>📍 ' + esc(g.c) + "</span><small>" + g.items.length + " संपर्क</small></div>" + g.items.map(x =>
-          '<div class="ct-card"><div class="ct-av">' + esc(ini(x.name)) + '</div><div class="ct-nm">' + esc(x.name) + (x.role ? '<span class="ct-rl">' + esc(x.role) + "</span>" : "") + '</div><div class="ct-no">' + fmt(x.mob) + '</div>' +
-          '<div class="ct-bt"><a class="c" href="tel:+91' + x.mob + '">📞 कॉल</a><a class="w" href="https://wa.me/91' + x.mob + '" target="_blank" rel="noopener">WhatsApp</a></div></div>').join("")).join("");
+      out.innerHTML = '<div style="font-size:12.5px;color:#64748b;margin-bottom:4px">' + f.length + " संपर्क</div>" + f.map(x =>
+        '<div class="ct-row"><span class="ct-c" title="' + esc(x.city) + '">' + esc(x.city || "—") + '</span><span class="ct-n" title="' + esc(x.name + (x.role ? " · " + x.role : "")) + '">' + esc(x.name) + (x.role ? " <i>· " + esc(x.role) + "</i>" : "") + '</span><span class="ct-m">' + fmt(x.mob) + '</span>' +
+        '<span class="ct-b"><a class="c" href="tel:+91' + x.mob + '" title="कॉल" aria-label="कॉल">📞</a><a class="w" href="https://wa.me/91' + x.mob + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a></span></div>').join("");
     };
     q.oninput = draw; draw();
   };
