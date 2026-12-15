@@ -10924,10 +10924,15 @@ if ('serviceWorker' in navigator) {
     const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     body.innerHTML = '<p class="muted">⏳ संपर्क सूची लोड हो रही है...</p>';
     const names = [String((typeof SETTINGS !== "undefined" && SETTINGS && SETTINGS.ContactsSheet) || "").trim(), "Contacts", "ImportantContacts", "Sampark"].filter(Boolean);
-    let rows = [];
-    for (const n of names) { try { const r = await fetchSheet(n, !!fresh); if (Array.isArray(r) && r.length) { rows = r; break; } } catch (e) {} }
+    let rows = [], used = "";
+    for (const n of names) { try { const r = await fetchSheet(n, !!fresh); if (Array.isArray(r) && r.length) { rows = r; used = n; break; } } catch (e) {} }
     if (!rows.length) {
-      body.innerHTML = '<p style="margin:0 0 8px">अभी कोई संपर्क सूची नहीं मिली।</p><p style="margin:0;font-size:13.5px;color:#475569">Google Sheet में <b>Contacts</b> नाम की sheet बनाइए, जिसके columns हों: <b>क्रम | शहर / गाँव | नाम | मोबाइल</b> (वैकल्पिक: <b>पद</b>, <b>दिखाएँ</b> = TRUE / FALSE)। फिर यहाँ "🔄 ताज़ा करें" दबाइए।</p>';
+      const me = (typeof currentUser !== "undefined" && currentUser && currentUser.role) || "Admin";
+      body.innerHTML = '<p style="margin:0 0 8px"><b>अभी कोई संपर्क सूची नहीं मिली।</b> (ढूँढी गई sheet: ' + esc(names.join(", ")) + ")</p>" +
+        '<p style="margin:0 0 6px;font-size:13.5px;color:#334155">नीचे की दो बातें जाँचिए:</p>' +
+        '<ol style="margin:0 0 8px 18px;padding:0;font-size:13.5px;color:#334155;line-height:1.6"><li>Google Sheet में <b>Contacts</b> नाम की sheet हो (नाम बिल्कुल यही), पहली पंक्ति में <b>क्रम | शहर / गाँव | नाम | मोबाइल</b> और उसके नीचे संपर्क भरे हों।</li>' +
+        '<li><b>RoleAccess</b> sheet में एक row जोड़ें (हर उस role के लिए जिसे सूची दिखानी हो): <b>Role</b> = ' + esc(me) + " | <b>Tab Name</b> = Contacts | <b>Tab</b> = all | <b>CanView</b> = YES | <b>CanAction</b> = VIEW</li></ol>" +
+        '<p style="margin:0;font-size:13px;color:#64748b">फिर "🔄 ताज़ा करें" दबाइए। (Contacts की row जोड़ने पर ऐप में "Contacts" नाम का एक tab भी दिखने लगेगा।)</p>';
       return;
     }
     const keys = Object.keys(rows[0]), kf = re => keys.find(k => re.test(String(k).trim())) || null;
@@ -10941,6 +10946,7 @@ if ('serviceWorker' in navigator) {
     const wrap = document.createElement("div");
     const q = document.createElement("input"); q.type = "search"; q.placeholder = "🔎 नाम, शहर या नंबर खोजें"; q.style.cssText = "width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin:0 0 10px";
     const out = document.createElement("div"); wrap.appendChild(q); wrap.appendChild(out); body.innerHTML = ""; body.appendChild(wrap);
+    if (!list.length) { body.innerHTML = '<p style="margin:0 0 8px"><b>Sheet "' + esc(used) + '" मिली, पर पढ़ने लायक संपर्क नहीं मिले।</b></p><p style="margin:0 0 6px;font-size:13.5px;color:#334155">ऐप को sheet के ये columns दिखे: <b>' + esc(keys.join(" | ")) + '</b></p><p style="margin:0;font-size:13.5px;color:#334155">जरूरी: <b>नाम</b> और 10 अंक का <b>मोबाइल</b> भरा हो, और पहली पंक्ति में column के नाम ठीक वही हों (क्रम | शहर / गाँव | नाम | मोबाइल)।</p>'; return; }
     const draw = () => {
       const t = q.value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
       if (!f.length) { out.innerHTML = '<p class="muted">कोई संपर्क नहीं मिला।</p>'; return; }
