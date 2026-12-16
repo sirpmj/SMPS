@@ -701,6 +701,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 @media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; } }
 
 /* ---- महत्वपूर्ण संपर्क सूची (एक पंक्ति = एक संपर्क) ---- */
+.cl-wrap { padding: 10px 2px 4px; }
 .cl-bar { margin: 0 0 8px; }
 .cl-q { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface); color: var(--ink); }
 .cl-cnt { margin: 0 0 6px; font-size: 13px; color: var(--mut); }
@@ -926,9 +927,13 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
   <section class="s gut" id="sutra" hidden>
     <div class="in">
       <div class="sh"><span class="tag">संपर्क सूत्र</span><h2 id="clTitle">समाज के महत्वपूर्ण संपर्क</h2><p>अलग-अलग शहरों और गाँवों में समाज के प्रमुख जन।</p></div>
-      <div class="cl-bar"><input class="cl-q" id="clQ" type="search" placeholder="🔎 नाम, शहर या नंबर खोजें" aria-label="संपर्क खोजें"></div>
-      <p class="cl-cnt" id="clCnt"></p>
-      <div class="cl-list" id="clList"></div>
+      <details class="acc" id="accCl"><summary><span>संपर्क सूची देखें</span><i class="cnt" id="cntCl"></i></summary>
+        <div class="cl-wrap">
+          <div class="cl-bar"><input class="cl-q" id="clQ" type="search" placeholder="🔎 नाम, शहर या नंबर खोजें" aria-label="संपर्क खोजें"></div>
+          <p class="cl-cnt" id="clCnt"></p>
+          <div class="cl-list" id="clList"></div>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1733,6 +1738,7 @@ function drawContacts(rows, S) {
   if (kNo) list.sort((a, b) => (a.no - b.no) || (a.i - b.i));
   if (!list.length) { sec.hidden = true; return; }
   if (S.ContactsTitle) $("clTitle").textContent = S.ContactsTitle;
+  $("cntCl").textContent = list.length;   // सूची बंद रहती है; सुर्खी पर क्लिक करने से खुलती है
   const fmt = n => n.slice(0, 5) + " " + n.slice(5);
   const draw = () => {
     const t = $("clQ").value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
