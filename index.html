@@ -699,6 +699,22 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .sad .sad-a a.g { background: #159443; color: #fff; }
 @media (min-width: 1024px) { .sad { display: block; } }
 @media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; } }
+
+/* ---- महत्वपूर्ण संपर्क सूची (एक पंक्ति = एक संपर्क) ---- */
+.cl-bar { margin: 0 0 8px; }
+.cl-q { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface); color: var(--ink); }
+.cl-cnt { margin: 0 0 6px; font-size: 13px; color: var(--mut); }
+.cl-list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+.cl-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; font-size: 15px; }
+.cl-row:last-child { border-bottom: 0; } .cl-row:nth-child(even) { background: var(--tint); }
+.cl-c { flex: 0 0 22%; max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: var(--brand-d); font-weight: 700; font-size: 14px; }
+.cl-n { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: var(--ink); }
+.cl-n i { font-style: normal; font-weight: 500; color: var(--mut); font-size: 13px; }
+.cl-m { flex: 0 0 auto; font-weight: 600; color: var(--ink); font-size: 14.5px; }
+.cl-b { flex: 0 0 auto; display: flex; gap: 6px; }
+.cl-b a { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; color: #fff; font-size: 16px; text-decoration: none; }
+.cl-b a.c { background: var(--brand); } .cl-b a.w { background: var(--ok); }
+@media (max-width: 520px) { .cl-row { font-size: 13px; gap: 5px; padding: 7px 8px; } .cl-c { flex-basis: 20%; font-size: 12px; } .cl-m { font-size: 12.5px; } .cl-b a { width: 32px; height: 32px; } }
 </style>
 
 <style>
@@ -904,6 +920,15 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
           <p class="note">नीचे दिया गया विवरण कॉपी करने के लिए "कॉपी" दबाएँ।</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="s gut" id="sutra" hidden>
+    <div class="in">
+      <div class="sh"><span class="tag">संपर्क सूत्र</span><h2 id="clTitle">समाज के महत्वपूर्ण संपर्क</h2><p>अलग-अलग शहरों और गाँवों में समाज के प्रमुख जन।</p></div>
+      <div class="cl-bar"><input class="cl-q" id="clQ" type="search" placeholder="🔎 नाम, शहर या नंबर खोजें" aria-label="संपर्क खोजें"></div>
+      <p class="cl-cnt" id="clCnt"></p>
+      <div class="cl-list" id="clList"></div>
     </div>
   </section>
 
@@ -1676,6 +1701,47 @@ function drawFund(S, boliRows) {
   $("fundSub").textContent = S.FundNote || (pct >= 100 ? "🙏 लक्ष्य पूरा हुआ — सभी सहयोगियों का हृदय से आभार।" : "आपके सहयोग से हम लक्ष्य के क़रीब हैं 🙏");
   box.hidden = false; requestAnimationFrame(() => { $("fundFill").style.width = pct + "%"; });
 }
+
+/* ---- 📞 महत्वपूर्ण संपर्क सूची: Settings में ShowContacts = TRUE और ContactsCsvUrl (Google Sheet → File → Share → Publish to web → CSV link) ---- */
+function csvRows(t) {
+  const rows = []; let r = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { r.push(f); f = ""; }
+    else if (c === "\n") { r.push(f); rows.push(r); r = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f !== "" || r.length) { r.push(f); rows.push(r); }
+  const head = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(x => x.some(v => String(v).trim())).map(x => { const o = {}; head.forEach((h, i) => { if (h) o[h] = (x[i] || "").trim(); }); return o; });
+}
+async function loadContacts(S) {
+  if (!on(S.ShowContacts)) return [];
+  const url = String(S.ContactsCsvUrl || "").trim();
+  if (url) { try { const rs = await fetch(url, { cache: "no-store" }); if (rs.ok) return csvRows(await rs.text()); } catch (e) { console.error("contacts csv", e); } }
+  try { const r = await sheet("Contacts"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
+}
+function drawContacts(rows, S) {
+  const sec = $("sutra"); if (!sec) return;
+  const keys = rows.length ? Object.keys(rows[0]) : [], kf = re => keys.find(k => re.test(String(k).trim())) || null;
+  const kNo = kf(/^(no\.?|sr\.?|s\.? ?no\.?|क्रम|क्र\.?)$/i), kCity = kf(/(city|शहर|गाँव|गांव|village|place|स्थान)/i), kName = kf(/^(name|नाम)$/i) || kf(/(name|नाम)/i), kMob = kf(/(mobile|mob|phone|मोबाइल|फोन)/i), kRole = kf(/^(role|पद|designation)$/i), kShow = kf(/^(show|visible|दिखाएँ|दिखाएं)$/i);
+  const v = (r, k) => k ? String(r[k] == null ? "" : r[k]).trim() : "";
+  const list = rows.map((r, i) => ({ i, no: parseFloat(v(r, kNo)) || 0, city: v(r, kCity), name: v(r, kName), mob: v(r, kMob).replace(/\D/g, "").slice(-10), role: v(r, kRole), show: kShow ? !/^(false|no|0|hide|नहीं)$/i.test(v(r, kShow)) : true }))
+    .filter(x => x.show && x.name && x.mob.length === 10);
+  if (kNo) list.sort((a, b) => (a.no - b.no) || (a.i - b.i));
+  if (!list.length) { sec.hidden = true; return; }
+  if (S.ContactsTitle) $("clTitle").textContent = S.ContactsTitle;
+  const fmt = n => n.slice(0, 5) + " " + n.slice(5);
+  const draw = () => {
+    const t = $("clQ").value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
+    $("clCnt").textContent = f.length + " संपर्क";
+    $("clList").innerHTML = f.length ? f.map(x => '<div class="cl-row"><span class="cl-c" title="' + esc(x.city) + '">' + esc(x.city || "—") + '</span><span class="cl-n" title="' + esc(x.name + (x.role ? " · " + x.role : "")) + '">' + esc(x.name) + (x.role ? " <i>· " + esc(x.role) + "</i>" : "") + '</span><span class="cl-m">' + fmt(x.mob) + '</span><span class="cl-b"><a class="c" href="tel:+91' + x.mob + '" title="कॉल" aria-label="कॉल">📞</a><a class="w" href="https://wa.me/91' + x.mob + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a></span></div>').join("") : '<div class="cl-row" style="justify-content:center">कोई संपर्क नहीं मिला।</div>';
+  };
+  $("clQ").oninput = draw; draw(); sec.hidden = false;
+}
+
 /* ---- Sab data load karke render ---- */
 async function load() {
   const [home, meet, ann, news, _mUnused, set, phSheet, safarSheet, boliSheet, vyaparSheet, pratibhaSheet] = await Promise.all(["HomeStructure","Meetings","Announcements","News","Members","Settings","Photos","Safar","Boli","Vyapar","Pratibha"].map(sheet));
@@ -1691,6 +1757,7 @@ async function load() {
   drawSeva(boliSheet, S);
   try { drawAds(vyaparSheet, S); } catch (e) { console.error("drawAds", e); }
   try { drawFund(S, boliSheet); } catch (e) { console.error("drawFund", e); }
+  try { loadContacts(S).then(r => drawContacts(r, S)).catch(e => console.error("contacts", e)); } catch (e) { console.error("contacts", e); }
   /* समाज के व्यवसायी: Settings ShowVyapar = TRUE tabhi section + menu link dikhega */
   const vyOn = on(S.ShowVyapar);
   $("vyapar").hidden = !vyOn;
