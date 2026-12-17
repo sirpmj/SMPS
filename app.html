@@ -4722,8 +4722,12 @@ function smatch_(v, q) {
   if (/[0-9०-९]/.test(q)) return false;
   const k = skel_(q);
   if (k.length < 2) return false;
-  return skel_(t).includes(k);
+  if (skel_(t).includes(k)) return true;
+  const c = skc_(q);   // स्वर हटाकर सिर्फ़ व्यंजन मिलाना: baroda ~ बड़ोदा, ahmedabad ~ अहमदाबाद, udaipur ~ उदयपुर, anand ~ आनंद
+  if (c.length >= 3) return skc_(t).includes(c);
+  return c.length === 2 && String(q).length >= 4 && t.split(/\s+/).some(w => skc_(w).startsWith(c));   // छोटे skeleton पर सिर्फ़ शब्द की शुरुआत से, ताकि बेकार नतीजे न आएँ
 }
+function skc_(s) { return skel_(String(s == null ? "" : s).normalize("NFC").replace(/\u0921\u093c/g, "र").replace(/\u0922\u093c/g, "र")).replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1"); }
 /* ===== 🆕 v1.260: login page ke neeche ke 5 blocks (event countdown, समाज एक नज़र में, समाचार, फोटो पट्टी, संपर्क) ===== */
 const _GP_ESC = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const _GP_SVG = {
@@ -10960,7 +10964,7 @@ if ('serviceWorker' in navigator) {
       "@media (max-width:480px){.ct-row{font-size:13px;gap:5px}.ct-c{flex-basis:20%;font-size:12px}.ct-m{font-size:12.5px;letter-spacing:0}.ct-b a{width:32px;height:32px}}";
     wrap.appendChild(st);
     const draw = () => {
-      const t = q.value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
+      const t = q.value.trim().toLowerCase(), f = t ? list.filter(x => /^[\d\s+\-]+$/.test(t) ? (t.replace(/\D/g, "").length >= 3 && x.mob.indexOf(t.replace(/\D/g, "")) >= 0) : smatch_(x.name + " " + x.city + " " + x.role, t)) : list;
       if (!f.length) { out.innerHTML = '<p class="muted">कोई संपर्क नहीं मिला।</p>'; return; }
       out.innerHTML = '<div style="font-size:12.5px;color:#64748b;margin-bottom:4px">' + f.length + " संपर्क</div>" + f.map(x =>
         '<div class="ct-row"><span class="ct-c" title="' + esc(x.city) + '">' + esc(x.city || "—") + '</span><span class="ct-n" title="' + esc(x.name + (x.role ? " · " + x.role : "")) + '">' + esc(x.name) + (x.role ? " <i>· " + esc(x.role) + "</i>" : "") + '</span><span class="ct-m">' + fmt(x.mob) + '</span>' +

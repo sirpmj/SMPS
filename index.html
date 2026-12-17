@@ -1574,7 +1574,7 @@ function drawVyapar(rows) {
   const draw = () => {
     const cats = Array.from(new Set(list.map(x => x.c).filter(Boolean)));
     $("vyChips").innerHTML = cats.length > 1 ? ["सभी"].concat(cats).map(c => '<button type="button" class="chip" aria-pressed="' + ((c === "सभी" && !cat) || c === cat) + '" data-c="' + esc(c === "सभी" ? "" : c) + '">' + esc(c) + "</button>").join("") : "";
-    const f = list.filter(x => (!cat || x.c === cat) && (!q || (x.n + " " + x.b + " " + x.city + " " + x.c + " " + x.d).toLowerCase().indexOf(q) >= 0));
+    const f = list.filter(x => (!cat || x.c === cat) && (!q || smatch_(x.n + " " + x.b + " " + x.city + " " + x.c + " " + x.d, q)));
     $("vyList").innerHTML = f.length ? f.map(x => '<article class="vy-c"><div class="vy-top"><div class="vy-b">' + esc(x.b || x.n) + "</div>" + (x.c ? '<span class="pill">' + esc(x.c) + "</span>" : "") + "</div>" +
       (x.b && x.n ? '<div class="vy-n">' + esc(x.n) + "</div>" : "") + (x.city ? '<div class="vy-p">' + esc(x.city) + "</div>" : "") + (x.d ? '<div class="vy-d">' + esc(x.d) + "</div>" : "") +
       (x.m ? '<div class="vy-a"><a class="sbtn" href="tel:+91' + x.m + '">कॉल</a><a class="sbtn g" href="https://wa.me/91' + x.m + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") + "</article>").join("")
@@ -1707,6 +1707,38 @@ function drawFund(S, boliRows) {
   box.hidden = false; requestAnimationFrame(() => { $("fundFill").style.width = pct + "%"; });
 }
 
+/* ===== 🆕 v1.258: Hindi ⇄ English search — "Suresh" likho to सुरेश bhi mile, सुरेश likho to Suresh bhi ===== */
+const _DV = {"अ":"a","आ":"a","इ":"i","ई":"i","उ":"u","ऊ":"u","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o","ऍ":"e",
+ "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ॉ":"o","ॅ":"e",
+ "ं":"n","ँ":"n","ः":"h","्":"","़":"",
+ "क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"ch","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","ळ":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h",
+ "\u095c":"d","\u095d":"dh","\u095e":"ph","\u095f":"y","\u0958":"k","\u0959":"kh","\u095a":"g","\u095b":"j",
+ "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9"};
+const _skc = new Map();
+function skel_(s) {
+  s = String(s == null ? "" : s);
+  let r = _skc.get(s); if (r !== undefined) return r;
+  let t = s.normalize("NFC").replace(/ज्ञ/g, "gy").toLowerCase(), o = "";
+  for (const ch of t) o += (_DV[ch] !== undefined ? _DV[ch] : ch);
+  o = o.replace(/ee/g, "i").replace(/oo/g, "u").replace(/w/g, "v").replace(/z/g, "j").replace(/f/g, "ph").replace(/q/g, "k").replace(/x/g, "ksh").replace(/c(?!h)/g, "k").replace(/(.)\1+/g, "$1").replace(/a/g, "").replace(/n(?=[pb])/g, "m");
+  if (_skc.size > 20000) _skc.clear();
+  _skc.set(s, o); return o;
+}
+function smatch_(v, q) {
+  q = String(q == null ? "" : q).toLowerCase();
+  if (!q) return true;
+  const t = String(v == null ? "" : v).toLowerCase();
+  if (t.includes(q)) return true;
+  if (/[0-9०-९]/.test(q)) return false;
+  const k = skel_(q);
+  if (k.length < 2) return false;
+  if (skel_(t).includes(k)) return true;
+  const c = skc_(q);   // स्वर हटाकर सिर्फ़ व्यंजन मिलाना: baroda ~ बड़ोदा, ahmedabad ~ अहमदाबाद, udaipur ~ उदयपुर, anand ~ आनंद
+  if (c.length >= 3) return skc_(t).includes(c);
+  return c.length === 2 && String(q).length >= 4 && t.split(/\s+/).some(w => skc_(w).startsWith(c));   // छोटे skeleton पर सिर्फ़ शब्द की शुरुआत से, ताकि बेकार नतीजे न आएँ
+}
+function skc_(s) { return skel_(String(s == null ? "" : s).normalize("NFC").replace(/\u0921\u093c/g, "र").replace(/\u0922\u093c/g, "र")).replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1"); }
+
 /* ---- 📞 महत्वपूर्ण संपर्क सूची: Settings में ShowContacts = TRUE और ContactsCsvUrl (Google Sheet → File → Share → Publish to web → CSV link) ---- */
 function csvRows(t) {
   const rows = []; let r = [], f = "", q = false;
@@ -1741,7 +1773,7 @@ function drawContacts(rows, S) {
   $("cntCl").textContent = list.length;   // सूची बंद रहती है; सुर्खी पर क्लिक करने से खुलती है
   const fmt = n => n.slice(0, 5) + " " + n.slice(5);
   const draw = () => {
-    const t = $("clQ").value.trim().toLowerCase(), f = t ? list.filter(x => (x.name + " " + x.city + " " + x.mob + " " + x.role).toLowerCase().indexOf(t) >= 0) : list;
+    const t = $("clQ").value.trim().toLowerCase(), f = t ? list.filter(x => /^[\d\s+\-]+$/.test(t) ? (t.replace(/\D/g, "").length >= 3 && x.mob.indexOf(t.replace(/\D/g, "")) >= 0) : smatch_(x.name + " " + x.city + " " + x.role, t)) : list;
     $("clCnt").textContent = f.length + " संपर्क";
     $("clList").innerHTML = f.length ? f.map(x => '<div class="cl-row"><span class="cl-c" title="' + esc(x.city) + '">' + esc(x.city || "—") + '</span><span class="cl-n" title="' + esc(x.name + (x.role ? " · " + x.role : "")) + '">' + esc(x.name) + (x.role ? " <i>· " + esc(x.role) + "</i>" : "") + '</span><span class="cl-m">' + fmt(x.mob) + '</span><span class="cl-b"><a class="c" href="tel:+91' + x.mob + '" title="कॉल" aria-label="कॉल">📞</a><a class="w" href="https://wa.me/91' + x.mob + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a></span></div>').join("") : '<div class="cl-row" style="justify-content:center">कोई संपर्क नहीं मिला।</div>';
   };
