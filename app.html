@@ -231,6 +231,18 @@ document.addEventListener("DOMContentLoaded", function () {
 <!-- ✅ STEP 1: hide body -->
 <style>
   body { visibility: hidden; }
+
+/* ---- 📱 मोबाइल: जोड़ीदार बटन एक में (Excel+PDF, खोज+रिकॉर्ड, मेरी जानकारी+मेरा हिसाब); कंप्यूटर पर सब पहले जैसा ---- */
+.mb-combo { display: none; }
+.mb-menu { position: fixed; z-index: 9999; background: #fff; border: 1px solid #d5dbe6; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.22); min-width: 200px; overflow: hidden; }
+.mb-menu div { padding: 13px 16px; font-size: 15px; color: #0f172a; border-bottom: 1px solid #eef1f6; cursor: pointer; white-space: nowrap; }
+.mb-menu div:last-child { border-bottom: 0; } .mb-menu div:active { background: #eef4ff; }
+@media (max-width: 600px) {
+  .toolbar-btns { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 5px !important; }
+  .toolbar-btns > button { width: 100%; white-space: normal !important; height: auto !important; min-height: 34px !important; padding: 5px 4px !important; line-height: 1.2 !important; font-size: 11.5px !important; }
+  #gsBtn, #actBtn, #excelMenuWrapper, #exportPDFBtn, #myProfBtn, #myAcctBtn { display: none !important; }
+  .mb-combo { display: inline-flex !important; }
+}
 </style>
 
 <!-- ✅ STEP 2: instant login check -->
@@ -2246,7 +2258,7 @@ window.loadLib_ = (function () {
     <button id="myProfBtn" type="button" onclick="openMyProfile_()" title="मेरी जानकारी — देखें / सुधारें, मेरा कार्ड" style="background:#b45309;color:#fff;border:none">👤 मेरी जानकारी</button>
     <button id="myAcctBtn" type="button" onclick="openMyAccount_()" title="मेरा हिसाब — बोली / दान / रसीदें" style="background:#0f766e;color:#fff;border:none">💳 मेरा हिसाब</button>
 <button id="upiQrTop" type="button" title="UPI QR कोड / सहयोग (Print भी)" style="background:#0b63d6;color:#fff;border:none">📷 UPI QR</button>
-<button id="contactsBtn" type="button" title="समाज के महत्वपूर्ण संपर्क" style="background:#7c3aed;color:#fff;border:none">📞 संपर्क</button>
+<button id="contactsBtn" type="button" title="समाज के महत्वपूर्ण संपर्क" style="background:#7c3aed;color:#fff;border:none">📞 महत्वपूर्ण संपर्क</button>
     <button id="logoutBtn">🔙 Logout</button>
   </div>
 
@@ -10972,6 +10984,35 @@ if ('serviceWorker' in navigator) {
     };
     q.oninput = draw; draw();
   };
+  /* ---- 📱 मोबाइल के जोड़ीदार बटन (असली बटन छिपे रहते हैं, ये उन्हीं को चलाते हैं) ---- */
+  (function () {
+    const $id = i => document.getElementById(i);
+    let openM = null;
+    const closeM = () => { if (openM) { openM.remove(); openM = null; } };
+    const showMenu = (btn, items) => {
+      closeM(); if (!items.length) return;
+      const m = document.createElement("div"); m.className = "mb-menu";
+      items.forEach(it => { const d = document.createElement("div"); d.textContent = it.t; d.onclick = e => { e.stopPropagation(); closeM(); it.f(); }; m.appendChild(d); });
+      document.body.appendChild(m); openM = m;
+      const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 4) + "px"; m.style.left = Math.max(6, Math.min(r.left, innerWidth - m.offsetWidth - 6)) + "px";
+      setTimeout(() => document.addEventListener("click", closeM, { once: true }), 0);
+    };
+    const mk = (id, label, style, items, anchorId) => {
+      const anchor = $id(anchorId); if (!anchor || !anchor.parentNode) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "mb-combo"; b.id = id; b.textContent = label; b.setAttribute("style", style || "");
+      b.onclick = e => { e.stopPropagation(); showMenu(b, items()); };
+      (anchorId === "excelMenuWrapper" ? anchor : anchor).parentNode.insertBefore(b, anchor);
+    };
+    const click = id => () => { const e = $id(id); if (e) e.click(); };
+    const build = () => {
+      document.querySelectorAll(".mb-combo").forEach(x => x.remove());
+      mk("mbSearch", "🔎 खोज / 🕒 रिकॉर्ड ▾", "", () => [].concat($id("gsBtn") ? [{ t: "🔎 खोज", f: click("gsBtn") }] : [], $id("actBtn") ? [{ t: "🕒 रिकॉर्ड", f: click("actBtn") }] : []), $id("gsBtn") ? "gsBtn" : ($id("actBtn") ? "actBtn" : "excelMenuWrapper"));
+      mk("mbExport", "📊 Excel / PDF ▾", "", () => [{ t: "📄 इस Tab का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportExcel(); } }, { t: "📦 सभी Tabs का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportAllTabsExcel(); } }]
+        .concat($id("exportPDFBtn") && $id("exportPDFBtn").style.display !== "none" ? [{ t: "📄 PDF", f: () => exportPDF() }] : []), "excelMenuWrapper");
+      mk("mbAcct", "👤 मेरा खाता ▾", "background:#0f766e;color:#fff;border:none", () => [{ t: "👤 मेरी जानकारी", f: click("myProfBtn") }, { t: "💳 मेरा हिसाब", f: click("myAcctBtn") }], "myProfBtn");
+    };
+    build(); [1500, 4000, 9000].forEach(t => setTimeout(build, t));   // खोज / रिकॉर्ड बटन बाद में बनते हैं
+  })();
   /* ---- 🧾 खर्च के सभी बिल एक PDF में (वित्त वर्ष) ---- */
   window.exportBillsPdf_ = async function (fyStart, label, btn) {
     const old = btn ? btn.textContent : ""; const say = t => { if (btn) btn.textContent = t; };
