@@ -232,17 +232,6 @@ document.addEventListener("DOMContentLoaded", function () {
 <style>
   body { visibility: hidden; }
 
-/* ---- 📱 मोबाइल: जोड़ीदार बटन एक में (Excel+PDF, खोज+रिकॉर्ड, मेरी जानकारी+मेरा हिसाब); कंप्यूटर पर सब पहले जैसा ---- */
-.mb-combo { display: none; }
-.mb-menu { position: fixed; z-index: 9999; background: #fff; border: 1px solid #d5dbe6; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.22); min-width: 200px; overflow: hidden; }
-.mb-menu div { padding: 13px 16px; font-size: 15px; color: #0f172a; border-bottom: 1px solid #eef1f6; cursor: pointer; white-space: nowrap; }
-.mb-menu div:last-child { border-bottom: 0; } .mb-menu div:active { background: #eef4ff; }
-@media (max-width: 600px) {
-  .toolbar-btns { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 5px !important; }
-  .toolbar-btns > button { width: 100%; white-space: normal !important; height: auto !important; min-height: 34px !important; padding: 5px 4px !important; line-height: 1.2 !important; font-size: 11.5px !important; }
-  #gsBtn, #actBtn, #excelMenuWrapper, #exportPDFBtn, #myProfBtn, #myAcctBtn { display: none !important; }
-  .mb-combo { display: inline-flex !important; }
-}
 </style>
 
 <!-- ✅ STEP 2: instant login check -->
@@ -2120,6 +2109,22 @@ html.logged-out .wrap { padding-bottom: 0 !important; }
 
 /* bank details sirf website par — login page par nahi */
 #loginView .sp-bank, #loginView #bankCard { display: none !important; }
+
+/* ---- 🖥️ कंप्यूटर: पट्टी एक लाइन में · 📱 मोबाइल: 2 लाइन में, और जोड़ीदार बटन (खोज+रिकॉर्ड, Excel+PDF, जानकारी+हिसाब) एक-एक ---- */
+.mb-combo { display: none; }
+.mb-menu { position: fixed; z-index: 9999; background: #fff; border: 1px solid #d5dbe6; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.22); min-width: 200px; overflow: hidden; }
+.mb-menu div { padding: 13px 16px; font-size: 15px; color: #0f172a; border-bottom: 1px solid #eef1f6; cursor: pointer; white-space: nowrap; }
+.mb-menu div:last-child { border-bottom: 0; } .mb-menu div:active { background: #eef4ff; }
+.toolbar-btns { flex-wrap: nowrap !important; }
+.toolbar-btns > button, .toolbar-btns > #excelMenuWrapper { flex: 0 1 auto !important; min-width: 0; }
+.toolbar-btns > button { white-space: nowrap; }
+@media (min-width: 601px) and (max-width: 1099px) { .toolbar-btns { flex-wrap: wrap !important; } }
+@media (max-width: 600px) {
+  .toolbar-btns { display: grid !important; grid-template-columns: repeat(var(--tbc, 5), 1fr); gap: 5px !important; align-items: stretch !important; }
+  .toolbar-btns > button { width: 100%; white-space: normal !important; height: auto !important; min-height: 40px !important; padding: 3px 2px !important; line-height: 1.2 !important; font-size: 11px !important; text-align: center; }
+  #gsBtn, #actBtn, #excelMenuWrapper, #exportPDFBtn, #myProfBtn, #myAcctBtn { display: none !important; }
+  .mb-combo { display: inline-flex !important; align-items: center; justify-content: center; }
+}
 </style>
 
 
@@ -11011,7 +11016,11 @@ if ('serviceWorker' in navigator) {
         .concat($id("exportPDFBtn") && $id("exportPDFBtn").style.display !== "none" ? [{ t: "📄 PDF", f: () => exportPDF() }] : []), "excelMenuWrapper");
       mk("mbAcct", "👤 मेरा खाता ▾", "background:#0f766e;color:#fff;border:none", () => [{ t: "👤 मेरी जानकारी", f: click("myProfBtn") }, { t: "💳 मेरा हिसाब", f: click("myAcctBtn") }], "myProfBtn");
     };
-    build(); [1500, 4000, 9000].forEach(t => setTimeout(build, t));   // खोज / रिकॉर्ड बटन बाद में बनते हैं
+    const setCols = () => { const tb = document.querySelector(".toolbar-btns"); if (!tb) return; const n = Array.from(tb.children).filter(e => getComputedStyle(e).display !== "none").length; tb.style.setProperty("--tbc", Math.max(2, Math.ceil(n / 2))); };   // मोबाइल पर ठीक 2 लाइन
+    const rebuild = () => { build(); setCols(); };
+    rebuild(); [1500, 4000, 9000].forEach(t => setTimeout(rebuild, t));   // खोज / रिकॉर्ड बटन बाद में बनते हैं
+    window.addEventListener("resize", () => { clearTimeout(window._tbT); window._tbT = setTimeout(setCols, 150); });
+    try { const tb = document.querySelector(".toolbar-btns"); if (tb) new MutationObserver(() => { clearTimeout(window._tbT2); window._tbT2 = setTimeout(setCols, 80); }).observe(tb, { childList: true, attributes: true, subtree: false, attributeFilter: ["style", "class"] }); } catch (e) {}
   })();
   /* ---- 🧾 खर्च के सभी बिल एक PDF में (वित्त वर्ष) ---- */
   window.exportBillsPdf_ = async function (fyStart, label, btn) {
