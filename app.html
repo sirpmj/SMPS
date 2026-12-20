@@ -2111,6 +2111,7 @@ html.logged-out .wrap { padding-bottom: 0 !important; }
 #loginView .sp-bank, #loginView #bankCard { display: none !important; }
 
 /* ---- 🖥️ कंप्यूटर: पट्टी एक लाइन में · 📱 मोबाइल: 2 लाइन में, और जोड़ीदार बटन (खोज+रिकॉर्ड, Excel+PDF, जानकारी+हिसाब) एक-एक ---- */
+#exportPDFBtn { display: none !important; }   /* PDF अब "Excel / PDF" मेनू में है */
 .mb-combo { display: none; }
 .mb-menu { position: fixed; z-index: 9999; background: #fff; border: 1px solid #d5dbe6; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.22); min-width: 200px; overflow: hidden; }
 .mb-menu div { padding: 13px 16px; font-size: 15px; color: #0f172a; border-bottom: 1px solid #eef1f6; cursor: pointer; white-space: nowrap; }
@@ -2120,8 +2121,8 @@ html.logged-out .wrap { padding-bottom: 0 !important; }
 .toolbar-btns > button { white-space: nowrap; }
 @media (min-width: 601px) and (max-width: 1099px) { .toolbar-btns { flex-wrap: wrap !important; } }
 @media (max-width: 600px) {
-  .toolbar-btns { display: grid !important; grid-template-columns: repeat(var(--tbc, 5), 1fr); gap: 5px !important; align-items: stretch !important; }
-  .toolbar-btns > button { width: 100%; white-space: normal !important; height: auto !important; min-height: 40px !important; padding: 3px 2px !important; line-height: 1.2 !important; font-size: 11px !important; text-align: center; }
+  .toolbar-btns { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; align-items: stretch !important; }
+  .toolbar-btns > button { flex: 1 1 calc((100% - (var(--tbc, 5) - 1) * 5px) / var(--tbc, 5) - 1px) !important; min-width: 0 !important; white-space: normal !important; height: auto !important; min-height: 40px !important; padding: 3px 2px !important; line-height: 1.2 !important; font-size: 11px !important; text-align: center; }
   #gsBtn, #actBtn, #excelMenuWrapper, #exportPDFBtn, #myProfBtn, #myAcctBtn { display: none !important; }
   .mb-combo { display: inline-flex !important; align-items: center; justify-content: center; }
 }
@@ -2243,14 +2244,17 @@ window.loadLib_ = (function () {
          buttons ek kam ho gaye aur poori row bina scroll ke fit hoti hai -->
     <div id="excelMenuWrapper" style="position:relative;display:inline-block">
       <button id="exportExcelBtn" type="button" onclick="toggleExcelMenu_(event)">
-        📊 Excel ▾
+        📊 Excel / PDF ▾
       </button>
       <div id="excelMenu" style="display:none;position:absolute;top:100%;left:0;margin-top:4px;background:#fff;border:1px solid #ddd;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.15);z-index:80;min-width:190px;overflow:hidden">
         <div onclick="closeExcelMenu_(); exportExcel();" style="padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;white-space:nowrap">
           📄 इस Tab का Excel
         </div>
-        <div onclick="closeExcelMenu_(); exportAllTabsExcel();" style="padding:10px 14px;cursor:pointer;font-size:13px;white-space:nowrap">
+        <div onclick="closeExcelMenu_(); exportAllTabsExcel();" style="padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #eee;white-space:nowrap">
           📦 सभी Tabs का Excel
+        </div>
+        <div onclick="closeExcelMenu_(); exportPDFMenu_();" style="padding:10px 14px;cursor:pointer;font-size:13px;white-space:nowrap">
+          📄 PDF
         </div>
       </div>
     </div>
@@ -8435,6 +8439,12 @@ async function exportAllTabsExcel() {
 }
 
 
+/* 📄 PDF: Excel / PDF मेनू से. जिस Tab में तालिका नहीं (जैसे Home) वहाँ साफ़ संदेश */
+function exportPDFMenu_() {
+  const b = document.getElementById("exportPDFBtn");
+  if (b && b.style.display === "none") { alert("इस Tab में PDF के लिए तालिका नहीं है — पहले Members / Boli जैसा कोई Tab खोलिए।"); return; }
+  exportPDF();
+}
 function exportPDF() {
 
   if (window.exportTablePdf_) { window.exportTablePdf_(); return; }   // v1.328: seedha download (saari rows, sahi Hindi); fail ho to print wala tareeka
@@ -11012,8 +11022,7 @@ if ('serviceWorker' in navigator) {
     const build = () => {
       document.querySelectorAll(".mb-combo").forEach(x => x.remove());
       mk("mbSearch", "🔎 खोज / 🕒 रिकॉर्ड ▾", "", () => [].concat($id("gsBtn") ? [{ t: "🔎 खोज", f: click("gsBtn") }] : [], $id("actBtn") ? [{ t: "🕒 रिकॉर्ड", f: click("actBtn") }] : []), $id("gsBtn") ? "gsBtn" : ($id("actBtn") ? "actBtn" : "excelMenuWrapper"));
-      mk("mbExport", "📊 Excel / PDF ▾", "", () => [{ t: "📄 इस Tab का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportExcel(); } }, { t: "📦 सभी Tabs का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportAllTabsExcel(); } }]
-        .concat($id("exportPDFBtn") && $id("exportPDFBtn").style.display !== "none" ? [{ t: "📄 PDF", f: () => exportPDF() }] : []), "excelMenuWrapper");
+      mk("mbExport", "📊 Excel / PDF ▾", "", () => [{ t: "📄 इस Tab का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportExcel(); } }, { t: "📦 सभी Tabs का Excel", f: () => { try { closeExcelMenu_(); } catch (e) {} exportAllTabsExcel(); } }, { t: "📄 PDF", f: () => exportPDFMenu_() }], "excelMenuWrapper");
       mk("mbAcct", "👤 मेरा खाता ▾", "background:#0f766e;color:#fff;border:none", () => [{ t: "👤 मेरी जानकारी", f: click("myProfBtn") }, { t: "💳 मेरा हिसाब", f: click("myAcctBtn") }], "myProfBtn");
     };
     const setCols = () => { const tb = document.querySelector(".toolbar-btns"); if (!tb) return; const n = Array.from(tb.children).filter(e => getComputedStyle(e).display !== "none").length; tb.style.setProperty("--tbc", Math.max(2, Math.ceil(n / 2))); };   // मोबाइल पर ठीक 2 लाइन
