@@ -1,6 +1,6 @@
 // SMPS service worker — v14: app.html turant cache se khulti hai (stale-while-revalidate) + peeche se naya version; naya mile to page par "अपडेट" toast.
 // checkin.html / i18n.js / manifest abhi bhi network-first (naya turant), baaki cache-first.
-const CACHE = "smps-app-v24";
+const CACHE = "smps-app-v25";   // v25: लोगो फ़ाइल बदलने पर पुरानी cache हटे
 const PRE = ["./", "./index.html", "./app.html", "./checkin.html", "./i18n.js", "./og-image.jpg", "./manifest.json", "./Logo-192.png", "./Logo-512.png"];
 self.addEventListener("install", e => {
   self.skipWaiting();
