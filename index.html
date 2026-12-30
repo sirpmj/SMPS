@@ -643,6 +643,27 @@ dialog.fd::backdrop { background: rgba(7, 20, 43, .6); }
 .pr-cls { justify-self: start; font-size: 13px; font-weight: 700; color: var(--pr); border: 1.5px solid var(--pr); border-radius: 999px; padding: 1px 11px; line-height: 1.5; }
 .pr-row { font-size: 14.5px; color: var(--mut); display: flex; gap: 7px; align-items: baseline; line-height: 1.4; }
 .pr-row i { font-style: normal; font-size: 13px; }
+
+/* विवाह योग्य लड़के-लड़कियाँ */
+.vv { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--cgap); margin-top: 12px; }
+.vv-c { background: var(--surface); border: 1px solid var(--line); border-radius: var(--cr); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+.vv-ph { position: relative; aspect-ratio: 4 / 5; background: var(--tint); display: grid; place-items: center; font-size: 64px; color: var(--mut); width: 100%; border: 0; padding: 0; cursor: pointer; }
+.vv-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.vv-g { position: absolute; left: 10px; top: 10px; z-index: 1; background: #1c5fd6; color: #fff; font-weight: 700; font-size: 13px; padding: 2px 11px; border-radius: 999px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.vv-g.f { background: #c2336f; }
+.vv-i { padding: var(--cp); display: grid; gap: 5px; align-content: start; flex: 1; }
+.vv-n { font-weight: 800; font-size: 18px; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.vv-s { color: var(--brand); font-weight: 700; font-size: 14.5px; }
+.vv-r { font-size: 14.5px; color: var(--mut); display: flex; gap: 7px; align-items: baseline; line-height: 1.4; }
+.vv-r i { font-style: normal; font-size: 13px; }
+.vv-a { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.vv-a .sbtn { flex: 1 1 0; justify-content: center; cursor: pointer; font-family: inherit; }
+.vv-d { max-height: 86vh; overflow: auto; }
+.vv-big { width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: var(--tint); display: block; }
+.vv-t { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
+.vv-t dt { color: var(--mut); font-weight: 600; } .vv-t dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.vv-note { font-size: 13px; color: var(--mut); line-height: 1.55; margin: 8px 0 0; }
+@media (max-width: 700px) { .vv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .vv-n { font-size: 16px; } .vv-r { font-size: 13.5px; } .vv-i { padding: 11px; } .vv-a .sbtn { font-size: 12.5px; padding: 0 6px; } }
 .vy-e { grid-column: 1 / -1; color: var(--mut); text-align: center; padding: 20px 0; margin: 0; }
 .vy-add2 { margin-top: 16px; text-align: center; }
 @media (max-width: 700px) { .vy-bar { flex-direction: column; } .vy-a .sbtn { flex: 1 1 0; } }
@@ -736,7 +757,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
   <div class="in">
     <a class="brand" href="#top" aria-label="मेवाड़ प्रजापत समाज वापी"><i></i><b>मेवाड़ प्रजापत समाज</b></a>
     <nav class="links" aria-label="मुख्य मेन्यू">
-      <a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#vyapar">व्यवसाय</a><a href="#pratibha" hidden>प्रतिभा</a><a href="#gallery">फोटो</a><a href="#parichay">परिचय</a><a class="upi-go" href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a>
+      <a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#vyapar">व्यवसाय</a><a href="#pratibha" hidden>प्रतिभा</a><a href="#vivah" hidden>विवाह</a><a href="#gallery">फोटो</a><a href="#parichay">परिचय</a><a class="upi-go" href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a>
     </nav>
     <button class="tgl" id="themeBtn" type="button" aria-label="डार्क / लाइट मोड बदलें" title="डार्क / लाइट मोड">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -847,6 +868,17 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
       <div class="vy" id="prList"></div>
     </div>
   </section>
+
+  <section class="s gut" id="vivah" hidden>
+    <div class="in">
+      <div class="sh"><span class="tag">विवाह</span><h2>विवाह योग्य लड़के-लड़कियाँ</h2><p>समाज के जिन बच्चों का विवाह अभी बाकी है, उनका परिचय और बायोडाटा। रिश्ते की बात सीधे परिवार से करें।</p></div>
+      <div class="vy-bar" id="vvTools" hidden><input id="vvQ" type="search" placeholder="नाम, शिक्षा, गोत्र या शहर खोजें" aria-label="खोजें"></div>
+      <div class="chips" id="vvChips"></div>
+      <div class="vv" id="vvList"></div>
+      <div class="vy-add2" id="vvAddW"><button class="btn pri" id="vvAdd" type="button">+ अपना / बच्चे का बायोडाटा जुड़वाएँ</button></div>
+    </div>
+  </section>
+  <dialog id="vvDlg" class="fd" aria-label="बायोडाटा"></dialog>
 
   <section class="s alt gut" id="gallery">
     <div class="in">
@@ -1565,6 +1597,75 @@ function drawPratibha(rows, S) {
   $("prChips").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) { ev = b.dataset.c; draw(); } };
   draw();
 }
+
+/* ---- विवाह: "Vivah" sheet (ShowOnHome = TRUE aur Status "बाकी" wali rows hi dikhti hain). Server sirf surakshit columns bheje ---- */
+function vvPhoto_(u) { const t = String(u || "").trim(); const m = t.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || t.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]+)/) || t.match(/lh3\.googleusercontent\.com\/d\/([\w-]+)/); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1200" : (/^https:\/\/(drive\.google\.com|lh3\.googleusercontent\.com)\//.test(t) ? t : ""); }
+function drawVivah(rows, S) {
+  const sec = $("vivah"); if (!sec) return;
+  const off = /^(false|no|0|hide|band|nahi)$/i.test(String((S && S.ShowVivah) || "").trim());
+  const g = (r, re) => { const k = Object.keys(r).find(k => re.test(String(k).trim())); return k ? String(r[k] == null ? "" : r[k]).trim() : ""; };
+  const done = /(done|हो ?गई|हो ?गया|engaged|सगाई|married|विवाहित|closed|फाइनल|final)/i;
+  const list = (Array.isArray(rows) ? rows : []).filter(r => on(r.ShowOnHome == null ? "" : r.ShowOnHome) && !done.test(g(r, /^(status|स्थिति)$/i)))
+    .map(r => {
+      const dob = g(r, /^(dob|birth ?date|date of birth|जन्म ?तिथि)$/i), d = parseDate(dob), t0 = today0();
+      let age = g(r, /^(age|उम्र|आयु)$/i);
+      if (d) { let a = t0.getFullYear() - d.getFullYear(); if (t0.getMonth() < d.getMonth() || (t0.getMonth() === d.getMonth() && t0.getDate() < d.getDate())) a--; if (a > 0 && a < 80) age = String(a); }
+      const gen = g(r, /^(gender|sex|लिंग)$/i);
+      return { f: /(लड़की|लडकी|कन्या|बेटी|girl|female|^f$)/i.test(gen), n: g(r, /^(name|नाम)$/i), age, ht: g(r, /^(height|कद|ऊँचाई|ऊंचाई)$/i), edu: g(r, /^(education|qualification|शिक्षा)$/i), occ: g(r, /^(occupation|job|work|profession|नौकरी|व्यवसाय|काम)$/i),
+        gotra: g(r, /^(gotra|गोत्र)$/i), nat: g(r, /^(native|native ?place|village|place of origin|मूल ?निवास|गाँव|गांव|मूल ?स्थान)$/i), city: g(r, /^(city|current ?city|शहर|वर्तमान ?शहर)$/i),
+        fa: g(r, /^(father|father name|पिता|पिता का नाम)$/i), m: g(r, /^(mobile|mob|phone|मोबाइल)$/i).replace(/\D/g, "").slice(-10),
+        ph: vvPhoto_(g(r, /^(photo|image|फोटो)$/i)), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
+    }).filter(x => x.n && x.n.length < 120);
+  const show = !off && (list.length > 0 || on((S && S.ShowVivah) || ""));
+  sec.hidden = !show; document.querySelectorAll('a[href="#vivah"]').forEach(a => { a.hidden = !show; });
+  if (!show) return;
+  const addOff = /^(false|no|0|hide|band|nahi)$/i.test(String((S && S.ShowVivahEntry) || "").trim());
+  $("vvAddW").hidden = addOff; $("vvAdd").onclick = () => openForm(vivahForm());
+  let gf = "", q = "";
+  const sub = x => [x.age ? x.age + " वर्ष" : "", x.ht].filter(Boolean).join(" · ");
+  const waMsg = x => "🙏 जय श्रीयादे माता की 🙏\nमेवाड़ प्रजापत समाज वापी की वेबसाइट पर " + x.n + " का बायोडाटा देखा। विवाह के संबंध में बात करना चाहते हैं।";
+  const open = i => {
+    const x = list[i], dlg = $("vvDlg"); if (!x) return;
+    const row = (k, v) => v ? "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>" : "";
+    const bioImg = /drive\.google\.com|lh3\.googleusercontent\.com/.test(x.bio) ? vvPhoto_(x.bio).replace("sz=w1200", "sz=w1600") : "";
+    dlg.innerHTML = '<div class="fd-in vv-d"><div class="fd-h"><h3>' + esc(x.n) + '</h3><button type="button" class="fd-x" id="vvX" aria-label="बंद करें">&times;</button></div>' +
+      (x.ph ? '<img class="vv-big" src="' + esc(x.ph) + '" alt="' + esc(x.n) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      '<dl class="vv-t">' + row("उम्र", x.age ? x.age + " वर्ष" : "") + row("जन्म तिथि", x.dob) + row("कद", x.ht) + row("शिक्षा", x.edu) + row("व्यवसाय / नौकरी", x.occ) + row("गोत्र", x.gotra) + row("मूल निवास", x.nat) + row("वर्तमान शहर", x.city) + row("पिता", x.fa) + row("परिवार / अन्य", x.d) + "</dl>" +
+      (bioImg ? '<img class="vv-big" src="' + esc(bioImg) + '" alt="बायोडाटा" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      (x.bio && /^https?:\/\//i.test(x.bio) ? '<a class="btn sec" href="' + esc(x.bio) + '" target="_blank" rel="noopener">पूरा बायोडाटा खोलें</a>' : "") +
+      (x.m ? '<div class="fd-b"><a class="btn pri" href="tel:+91' + x.m + '">कॉल करें</a><a class="btn sec" href="https://wa.me/91' + x.m + '?text=' + encodeURIComponent(waMsg(x)) + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") +
+      '<p class="vv-note">यह जानकारी परिवार की सहमति से दिखाई गई है। रिश्ते की बात सीधे परिवार से करें; समाज केवल परिचय का माध्यम है।</p></div>';
+    if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
+    $("vvX").onclick = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+  };
+  const draw = () => {
+    const nb = list.filter(x => !x.f).length, ng = list.length - nb;
+    $("vvChips").innerHTML = nb && ng ? [["", "सभी (" + list.length + ")"], ["m", "लड़के (" + nb + ")"], ["f", "लड़कियाँ (" + ng + ")"]].map(c => '<button type="button" class="chip" aria-pressed="' + (gf === c[0]) + '" data-g="' + c[0] + '">' + esc(c[1]) + "</button>").join("") : "";
+    const idx = list.map((x, i) => i).filter(i => { const x = list[i]; return (!gf || (gf === "f") === x.f) && (!q || smatch_(x.n + " " + x.edu + " " + x.occ + " " + x.gotra + " " + x.nat + " " + x.city, q)); });
+    $("vvList").innerHTML = idx.length ? idx.map(i => { const x = list[i];
+      return '<article class="vv-c"><button type="button" class="vv-ph" data-i="' + i + '" aria-label="' + esc(x.n) + ' का बायोडाटा देखें">' + (x.ph ? '<img src="' + esc(x.ph) + '" alt="' + esc(x.n) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + '<span class="vv-g' + (x.f ? " f" : "") + '">' + (x.f ? "लड़की" : "लड़का") + "</span>" + (x.ph ? "" : "<span aria-hidden=\"true\">👤</span>") + "</button>" +
+        '<div class="vv-i"><div class="vv-n">' + esc(x.n) + "</div>" + (sub(x) ? '<div class="vv-s">' + esc(sub(x)) + "</div>" : "") +
+        (x.edu ? '<div class="vv-r"><i aria-hidden="true">🎓</i><span>' + esc(x.edu) + "</span></div>" : "") + (x.occ ? '<div class="vv-r"><i aria-hidden="true">💼</i><span>' + esc(x.occ) + "</span></div>" : "") +
+        (x.gotra ? '<div class="vv-r"><i aria-hidden="true">🪔</i><span>गोत्र: ' + esc(x.gotra) + "</span></div>" : "") + ((x.nat || x.city) ? '<div class="vv-r"><i aria-hidden="true">📍</i><span>' + esc([x.nat, x.city].filter(Boolean).join(" · ")) + "</span></div>" : "") +
+        '<div class="vv-a"><button type="button" class="sbtn" data-i="' + i + '">बायोडाटा देखें</button>' + (x.m ? '<a class="sbtn g" href="https://wa.me/91' + x.m + '?text=' + encodeURIComponent(waMsg(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div></div></article>"; }).join("")
+      : '<p class="vy-e">' + (list.length ? "कोई परिणाम नहीं मिला।" : "अभी कोई बायोडाटा सूचीबद्ध नहीं है। पहले आप जुड़वाएँ!") + "</p>";
+    $("vvTools").hidden = list.length < 4;
+  };
+  $("vvChips").onclick = e => { const b = e.target.closest("button[data-g]"); if (b) { gf = b.dataset.g; draw(); } };
+  $("vvList").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) open(+b.dataset.i); };
+  $("vvQ").oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+  draw();
+}
+function vivahForm() {
+  return { title: "विवाह योग्य बायोडाटा जुड़वाएँ", intro: "कार्यकारिणी की जाँच के बाद विवरण वेबसाइट पर दिखेगा। फोटो और बायोडाटा अगले चरण में WhatsApp पर भेजें।", action: "vivahRequest", waPrimary: true,
+    done: "आपका विवरण मिल गया। कृपया बच्चे की फोटो और बायोडाटा WhatsApp पर भेज दें; जाँच के बाद सूची में जोड़ दिया जाएगा।",
+    fields: [{ k: "name", label: "लड़के / लड़की का नाम", req: 1 }, { k: "gender", label: "लड़का / लड़की", type: "select", opts: ["लड़का", "लड़की"] }, { k: "dob", label: "जन्म तिथि (दिन/माह/साल)", req: 1, ph: "जैसे 15/08/2000" },
+      { k: "height", label: "कद (वैकल्पिक)", ph: "जैसे 5 फीट 6 इंच" }, { k: "education", label: "शिक्षा", req: 1 }, { k: "occupation", label: "व्यवसाय / नौकरी", req: 1 }, { k: "gotra", label: "गोत्र (वैकल्पिक)" },
+      { k: "native", label: "मूल निवास (गाँव)", req: 1 }, { k: "city", label: "वर्तमान शहर", req: 1 }, { k: "father", label: "पिता का नाम", req: 1 }, { k: "mobile", label: "परिवार का मोबाइल नंबर", type: "tel", req: 1 },
+      { k: "details", label: "परिवार / अपेक्षा (वैकल्पिक)", type: "textarea" },
+      { k: "consent", label: "मैं (लड़के / लड़की / माता-पिता / अभिभावक) यह विवरण, फोटो और बायोडाटा समाज की वेबसाइट पर दिखाने की सहमति देता/देती हूँ। विवाह तय होने पर हटवाने की सूचना दे दूँगा/दूँगी।", type: "check", req: 1 }],
+    wa: v => "🙏 जय श्रीयादे माता की 🙏\nविवाह योग्य बायोडाटा सूची में जुड़वाना है:\nनाम: " + v.name + " (" + v.gender + ")\nजन्म तिथि: " + v.dob + "\nशिक्षा: " + v.education + "\nव्यवसाय/नौकरी: " + v.occupation + "\nगाँव: " + v.native + ", शहर: " + v.city + "\nपिता: " + v.father + "\nमोबाइल: " + v.mobile + "\n(फोटो और बायोडाटा इसी चैट में भेज रहा/रही हूँ)" };
+}
 /* ---- समाज के व्यवसायी: "Vyapar" sheet (ShowOnHome = TRUE wali rows hi dikhti hain) ---- */
 function drawVyapar(rows) {
   const list = (Array.isArray(rows) ? rows : []).filter(r => String(r.ShowOnHome == null ? "" : r.ShowOnHome).trim().toUpperCase() === "TRUE")
@@ -1782,7 +1883,7 @@ function drawContacts(rows, S) {
 
 /* ---- Sab data load karke render ---- */
 async function load() {
-  const [home, meet, ann, news, _mUnused, set, phSheet, safarSheet, boliSheet, vyaparSheet, pratibhaSheet] = await Promise.all(["HomeStructure","Meetings","Announcements","News","Members","Settings","Photos","Safar","Boli","Vyapar","Pratibha"].map(sheet));
+  const [home, meet, ann, news, _mUnused, set, phSheet, safarSheet, boliSheet, vyaparSheet, pratibhaSheet, vivahSheet] = await Promise.all(["HomeStructure","Meetings","Announcements","News","Members","Settings","Photos","Safar","Boli","Vyapar","Pratibha","Vivah"].map(sheet));
   const B0 = await pubBundle(), MS = (B0 && B0.membersSummary) || null;      // poori member list nahi: sirf aane wale janmdin + ginti
   const members = MS ? MS.bday : [];
   const t0 = today0(), S = {};
@@ -1803,6 +1904,7 @@ async function load() {
   if (vyOn) drawVyapar(vyaparSheet);
   /* प्रतिभा सम्मान: sirf anumati (ShowOnHome = TRUE) wali rows; Settings ShowPratibha = FALSE ho to poora section band */
   try { drawPratibha(pratibhaSheet, S); } catch (e) { console.error("drawPratibha", e); }
+  try { drawVivah(vivahSheet, S); } catch (e) { console.error("drawVivah", e); }
   /* सपरिवार आने की सूचना: Settings ShowRsvp = TRUE tabhi button dikhega */
   if ($("evRsvp")) $("evRsvp").hidden = !on(S.ShowRsvp);
     /* "प्रतिभा सम्मान: नाम दें" बटन: Settings में ShowTalentEntry = FALSE लिख दें तो छिप जाता है (खाली / TRUE = दिखे) */
