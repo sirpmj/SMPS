@@ -2339,6 +2339,7 @@ window.loadLib_ = (function () {
   <!-- ADD NEW (role/tab permission ke hisaab se JS dikhata/chupata hai) -->
   <button id="dirBtn" type="button" title="Members Directory" aria-label="Members Directory" onclick="openMembersDirectory_()" style="display:none;background:#0b63d6;color:#fff;border:none">📇</button>
   <button id="addNewBtn" type="button" title="Add New" aria-label="Add New" style="display:none;background:#1a9c4b;color:#fff;border:none;">➕</button>
+  <button id="adPhotoBtn" type="button" title="Vyapar के विज्ञापनों में फोटो / बैनर जोड़ें" aria-label="विज्ञापन फोटो" onclick="window.openAdPhotos_ ? window.openAdPhotos_() : alert('यह सुविधा अभी लोड नहीं हुई।')" style="display:none;background:#b45309;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer">📷 विज्ञापन फोटो</button>
 
   <!-- 📅 वादा filter + 📨 bulk reminders (sirf Boli / Donation) -->
   <select id="commitFilter" onchange="setCommitFilter_(this.value)" style="display:none;padding:8px 10px;border-radius:8px;border:1px solid #ccc;font-size:13px;width:auto">
@@ -2584,7 +2585,8 @@ const CRUD_ALLOWED_TABS = {
   "News":          { idPrefix: "NEWS", allowEditDelete: true },   // 🆕 v1.277 (sheet mein "ID" column chahiye)
   "Notices":       { idPrefix: "NTC",  allowEditDelete: true },    // 🆕 v1.277
   "Photos":        { idPrefix: "PHO", allowEditDelete: true },    // 🆕 v1.292: kai photo ek saath
-  "Vivah":         { idPrefix: "VIV", idDigits: 3, allowEditDelete: true }   // 💍 विवाह योग्य बायोडाटा (sheet mein "ID" column chahiye)
+  "Vivah":         { idPrefix: "VIV", idDigits: 3, allowEditDelete: true },  // 💍 विवाह योग्य बायोडाटा (sheet mein "ID" column chahiye)
+  "Vyapar":        { idPrefix: "VYP", idDigits: 3, allowEditDelete: true }   // 🏪 व्यवसाय सूची + विज्ञापन (sheet mein "ID" column chahiye)
 };
 
 // 🆕 Yeh columns webapp KHUD compute karke table mein dikhata hai (Cash Book,
@@ -5055,6 +5057,7 @@ async function openVivahAdd_(sheetName) {
 }
 
 function updateAddNewButton(sheetName) {
+  { const _ab = document.getElementById("adPhotoBtn"); if (_ab) _ab.style.display = (sheetName === "Vyapar" && (currentUser?.role === "Admin" || (ROLE_ACCESS?.[currentUser?.role]?.Vyapar?.canAction || []).includes("EDIT"))) ? "inline-block" : "none"; }
   { const _d = document.getElementById("dirBtn"); if (_d) _d.style.display = (sheetName === "Members" && isAdminRole_() && ROLE_ACCESS?.[currentUser?.role]?.Members?.canView) ? "inline-block" : "none"; }
   const btn = document.getElementById("addNewBtn");
   if (!btn) return;
@@ -6524,6 +6527,7 @@ const AB_ICON = {
   note:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
   view:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   edit:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  cam:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
   del:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
   khata:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 9h8M8 13h8"/></svg>',
   vada:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -6560,6 +6564,9 @@ function renderActionButtons(row, encId) {
   }
   if ((currentTab === "Boli" || currentTab === "Donation") && actions.includes("EDIT")) {
     btns.push(abBtn_("ab-edit", "vada", "📅 वादा", "वादा", `href="#" onclick="openCommitments('${encId}', event)"`));
+  }
+  if (currentTab === "Vyapar" && (currentUser?.role === "Admin" || actions.includes("EDIT"))) {
+    btns.push(abBtn_("ab-print", "cam", "📷 विज्ञापन फोटो", "", `href="#" onclick="event.preventDefault();window.openAdPhotos_&&window.openAdPhotos_();return false;"`));
   }
   if (currentTab === "Meetings" && actions.includes("EDIT")) {
     btns.push(abBtn_("ab-edit", "note", "📝 Notes / Points", "Notes", `href="#" onclick="openMeetingNotes_('${encId}', event)"`));
@@ -12240,6 +12247,14 @@ if(/[?&]new=1\b/.test(location.search)||location.hash==="#new"){if(document.read
 .hp-skel { color:#64748b; font-size:13.5px; padding:6px 0; }
 .hp-bar { height:8px; background:rgba(100,116,139,.25); border-radius:6px; overflow:hidden; margin:6px 0; }
 .hp-bar > i { display:block; height:100%; background:#16a34a; }
+
+/* ===== 🆕 desktop: Actions ke buttons HAMESHA EK LINE mein (View · Edit · Delete · WhatsApp · ...) — mobile par pehle jaisa ===== */
+@media (min-width: 701px) {
+  html body #contentArea td.act-cell { white-space: nowrap !important; width: 1% !important; }
+  html body #contentArea .abtns.ab-flex { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: 5px !important; min-width: 0 !important; }
+  html body #contentArea .abtns.ab-flex .ab-row { display: contents !important; }
+  html body #contentArea .abtns.ab-flex .ab-btn { flex: 0 0 auto !important; }
+}
 </style>
 <script id="uxPackJs">
 (function () {
