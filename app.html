@@ -2583,7 +2583,8 @@ const CRUD_ALLOWED_TABS = {
   "Assets":        { idPrefix: null,  allowEditDelete: true },
   "News":          { idPrefix: "NEWS", allowEditDelete: true },   // 🆕 v1.277 (sheet mein "ID" column chahiye)
   "Notices":       { idPrefix: "NTC",  allowEditDelete: true },    // 🆕 v1.277
-  "Photos":        { idPrefix: "PHO", allowEditDelete: true }     // 🆕 v1.292: kai photo ek saath
+  "Photos":        { idPrefix: "PHO", allowEditDelete: true },    // 🆕 v1.292: kai photo ek saath
+  "Vivah":         { idPrefix: "VIV", idDigits: 3, allowEditDelete: true }   // 💍 विवाह योग्य बायोडाटा (sheet mein "ID" column chahiye)
 };
 
 // 🆕 Yeh columns webapp KHUD compute karke table mein dikhata hai (Cash Book,
@@ -4983,6 +4984,76 @@ async function openMultiPhotoAdd_(sheetName) {
   m.foot.appendChild(saveBtn);
 }
 
+/* 💍 Vivah tab: बायोडाटा + फोटो एक साथ जोड़ना (फोटो सीधे Drive में जाती है) */
+async function openVivahAdd_(sheetName) {
+  const m = openModal_("💍 विवाह योग्य बायोडाटा जोड़ें");
+  const st = "width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:8px;font-size:16px;margin-bottom:8px;";
+  const lb = t => '<label style="font-weight:700;display:block">' + t + '</label>';
+  m.body.innerHTML =
+    lb("नाम *") + '<input id="vvName" style="' + st + '">' +
+    lb("लड़का / लड़की *") + '<select id="vvGen" style="' + st + '"><option>लड़का</option><option>लड़की</option></select>' +
+    lb("जन्म तिथि * (दिन/माह/साल)") + '<input id="vvDob" placeholder="जैसे 15/08/2000" style="' + st + '">' +
+    lb("कद") + '<input id="vvHt" placeholder="जैसे 5 फीट 6 इंच" style="' + st + '">' +
+    lb("शिक्षा *") + '<input id="vvEdu" style="' + st + '">' +
+    lb("व्यवसाय / नौकरी *") + '<input id="vvOcc" style="' + st + '">' +
+    lb("गोत्र") + '<input id="vvGotra" style="' + st + '">' +
+    lb("मूल निवास (गाँव) *") + '<input id="vvNat" style="' + st + '">' +
+    lb("वर्तमान शहर *") + '<input id="vvCity" style="' + st + '">' +
+    lb("पिता का नाम *") + '<input id="vvFa" style="' + st + '">' +
+    lb("परिवार का मोबाइल नंबर *") + '<input id="vvMob" type="tel" inputmode="numeric" maxlength="10" style="' + st + '">' +
+    lb("परिवार / अपेक्षा") + '<textarea id="vvDet" rows="2" style="' + st + '"></textarea>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">' +
+      '<div><button type="button" id="vvPhBtn" style="width:100%;padding:10px;border:2px dashed #0b63d6;background:#f3f8ff;color:#0b63d6;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📷 फोटो चुनें</button><img id="vvPhImg" style="display:none;width:100%;margin-top:6px;border-radius:8px;max-height:160px;object-fit:cover"></div>' +
+      '<div><button type="button" id="vvBioBtn" style="width:100%;padding:10px;border:2px dashed #7a5af8;background:#f7f4ff;color:#5b3fd0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">📄 बायोडाटा (फोटो)</button><img id="vvBioImg" style="display:none;width:100%;margin-top:6px;border-radius:8px;max-height:160px;object-fit:cover"></div>' +
+    '</div>' +
+    '<input id="vvPhFile" type="file" accept="image/*" style="display:none"><input id="vvBioFile" type="file" accept="image/*" style="display:none">' +
+    '<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0"><input type="checkbox" id="vvOk" style="margin-top:3px"> परिवार ने यह जानकारी, फोटो और बायोडाटा वेबसाइट पर दिखाने की सहमति दी है *</label>' +
+    '<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" id="vvShow" checked> अभी वेबसाइट पर दिखाएँ</label>';
+  const picked = { ph: null, bio: null };
+  const wire = (btnId, fileId, imgId, key, title) => {
+    const inp = m.body.querySelector("#" + fileId), btn = m.body.querySelector("#" + btnId), img = m.body.querySelector("#" + imgId);
+    btn.onclick = () => inp.click();
+    inp.onchange = async () => {
+      let f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+      if (key === "ph" && window.cropImage_) { try { f = await window.cropImage_(f, { title: title, maxSide: 1200 }) || null; } catch (e) { f = null; } if (!f) return; }
+      picked[key] = f; img.src = URL.createObjectURL(f); img.style.display = "block"; btn.textContent = "🔄 बदलें";
+    };
+  };
+  wire("vvPhBtn", "vvPhFile", "vvPhImg", "ph", "फोटो adjust करें");
+  wire("vvBioBtn", "vvBioFile", "vvBioImg", "bio", "बायोडाटा");
+  const g = id => m.body.querySelector("#" + id);
+  const saveBtn = modalBtn_("Save", "#1a9c4b", async function () {
+    const v = { name: g("vvName").value.trim(), gen: g("vvGen").value, dob: g("vvDob").value.trim(), ht: g("vvHt").value.trim(), edu: g("vvEdu").value.trim(), occ: g("vvOcc").value.trim(),
+      gotra: g("vvGotra").value.trim(), nat: g("vvNat").value.trim(), city: g("vvCity").value.trim(), fa: g("vvFa").value.trim(), mob: g("vvMob").value.replace(/\D/g, "").slice(-10), det: g("vvDet").value.trim() };
+    if (!v.name || !v.dob || !v.edu || !v.occ || !v.nat || !v.city || !v.fa) { alert("* वाले सभी खाने भरें।"); return; }
+    if (!/^[6-9]\d{9}$/.test(v.mob)) { alert("10 अंकों का सही मोबाइल नंबर लिखें।"); return; }
+    if (!g("vvOk").checked) { alert("परिवार की सहमति पर निशान लगाएँ — सहमति के बिना बायोडाटा नहीं जोड़ा जाएगा।"); return; }
+    this.disabled = true; const t0 = this.textContent;
+    try {
+      const up = async (file, label, w) => {
+        if (!file) return "";
+        this.textContent = label + " अपलोड हो रही है…";
+        const big = await compressImage_(file, w, [0.85, 0.75, 0.65], 1400000); if (!big) throw new Error(label + " बहुत बड़ी है");
+        const r = await callCrudBackend_({ action: "uploadImage", sheetName, fileName: "vivah_" + v.name.replace(/[^\w\u0900-\u097F-]+/g, "_").slice(0, 24) + "_" + Date.now() + ".jpg", mimeType: "image/jpeg", base64: big.split(",")[1] });
+        if (!(r && r.success && r.url)) throw new Error(label + " Drive में नहीं गई: " + ((r && (r.msg || r.error)) || "अज्ञात कारण"));
+        return r.url;
+      };
+      const phUrl = await up(picked.ph, "फोटो", [1200, 1000, 800]);
+      const bioUrl = await up(picked.bio, "बायोडाटा", [1600, 1280, 1000]);
+      this.textContent = "Save हो रहा है…";
+      const t = new Date(), dd = String(t.getDate()).padStart(2, "0") + "/" + String(t.getMonth() + 1).padStart(2, "0") + "/" + t.getFullYear();
+      const data = { Name: v.name, Gender: v.gen, DOB: v.dob, Height: v.ht, Education: v.edu, Occupation: v.occ, Gotra: v.gotra, Native: v.nat, City: v.city, Father: v.fa, Mobile: v.mob, Details: v.det,
+        Photo: phUrl, Biodata: bioUrl, Status: "बाकी", ShowOnHome: g("vvShow").checked ? "TRUE" : "FALSE", Sahmati: "हाँ " + dd + " (कार्यकारिणी द्वारा दर्ज)" };
+      const res = await callCrudBackend_({ action: "addRow", sheetName, idPrefix: "VIV", idDigits: 3, data });
+      if (!(res && res.success)) throw new Error((res && (res.msg || res.error)) || "backend ने success नहीं दिया");
+      delete CACHE[sheetName]; m.close();
+      try { const nr = { ...data }; if (res.id) nr["ID"] = res.id; if (currentTab === sheetName) { tableData.push(nr); renderTable(); } } catch (e) { console.error(e); }
+      alert("✅ " + v.name + " का बायोडाटा जुड़ गया।" + (g("vvShow") && !data.ShowOnHome.startsWith("T") ? "\n(वेबसाइट पर अभी नहीं दिखेगा — Edit में ShowOnHome TRUE करें।)" : ""));
+    } catch (e) { console.error(e); alert("⚠️ " + (e.message || e)); this.disabled = false; this.textContent = t0; }
+  });
+  m.foot.appendChild(saveBtn);
+}
+
 function updateAddNewButton(sheetName) {
   { const _d = document.getElementById("dirBtn"); if (_d) _d.style.display = (sheetName === "Members" && isAdminRole_() && ROLE_ACCESS?.[currentUser?.role]?.Members?.canView) ? "inline-block" : "none"; }
   const btn = document.getElementById("addNewBtn");
@@ -4991,7 +5062,7 @@ function updateAddNewButton(sheetName) {
   const actions = ROLE_ACCESS?.[currentUser?.role]?.[sheetName]?.canAction || [];
   if (crudCfg && actions.includes("ADD")) {
     btn.style.display = "inline-block";
-    btn.onclick = () => sheetName === "Photos" ? openMultiPhotoAdd_(sheetName) : openAddRecordForm(sheetName);
+    btn.onclick = () => sheetName === "Photos" ? openMultiPhotoAdd_(sheetName) : sheetName === "Vivah" ? openVivahAdd_(sheetName) : openAddRecordForm(sheetName);
   } else {
     btn.style.display = "none";
     btn.onclick = null;

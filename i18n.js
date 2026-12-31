@@ -78,6 +78,8 @@
 "लड़की": "Girl",
 "अभी कोई बायोडाटा सूचीबद्ध नहीं है। पहले आप जुड़वाएँ!": "No biodata listed yet. Be the first to add!",
 "विवाह योग्य बायोडाटा जुड़वाएँ": "Add marriage biodata",
+"📷 फोटो / बायोडाटा चुनकर भेजें": "📷 Choose photo / biodata to send",
+"💬 WhatsApp खोलें (संदेश तैयार है)": "💬 Open WhatsApp (message is ready)",
 "फोटो": "Photos",
 "परिचय": "About",
 "सहयोग": "Contribute",

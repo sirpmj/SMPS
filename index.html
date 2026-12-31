@@ -662,6 +662,7 @@ dialog.fd::backdrop { background: rgba(7, 20, 43, .6); }
 .vv-big { width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: var(--tint); display: block; }
 .vv-t { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
 .vv-t dt { color: var(--mut); font-weight: 600; } .vv-t dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.fd-steps { text-align: left; margin: 6px 0 12px; padding-left: 22px; font-size: 14.5px; line-height: 1.6; color: var(--ink); } .fd-steps li { margin-bottom: 4px; }
 .vv-note { font-size: 13px; color: var(--mut); line-height: 1.55; margin: 8px 0 0; }
 @media (max-width: 700px) { .vv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .vv-n { font-size: 16px; } .vv-r { font-size: 13.5px; } .vv-i { padding: 11px; } .vv-a .sbtn { font-size: 12.5px; padding: 0 6px; } }
 .vy-e { grid-column: 1 / -1; color: var(--mut); text-align: center; padding: 20px 0; margin: 0; }
@@ -1492,10 +1493,23 @@ function openForm(cfg) {
       clearTimeout(to);
       const j = JSON.parse(await r.text());
       if (!j.success) throw new Error(j.msg || "सेव नहीं हुआ");
-      $("fdf").innerHTML = '<div class="fd-ok"><div class="fd-tick">✓</div><h3>धन्यवाद!</h3><p>' + esc(cfg.done) + '</p><div class="fd-b">' +
-        (cfg.waPrimary ? '<a class="btn pri" href="' + wa + '" target="_blank" rel="noopener">WhatsApp पर भेजें</a>' : '<a class="btn sec" href="' + wa + '" target="_blank" rel="noopener">WhatsApp पर भी भेजें</a>') +
+      $("fdf").innerHTML = '<div class="fd-ok"><div class="fd-tick">✓</div><h3>धन्यवाद!</h3><p>' + esc(cfg.done) + '</p>' +
+        (cfg.steps ? '<ol class="fd-steps">' + cfg.steps.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol>" : "") + '<div class="fd-b">' +
+        (cfg.sharePhoto ? '<button class="btn pri" id="fdsp" type="button">📷 फोटो / बायोडाटा चुनकर भेजें</button><input type="file" id="fdspf" accept="image/*,application/pdf" multiple hidden>' : "") +
+        (cfg.waPrimary ? '<a class="btn ' + (cfg.sharePhoto ? "sec" : "pri") + '" href="' + wa + '" target="_blank" rel="noopener">' + esc(cfg.waLabel || "WhatsApp पर भेजें") + "</a>" : '<a class="btn sec" href="' + wa + '" target="_blank" rel="noopener">WhatsApp पर भी भेजें</a>') +
         '<button class="btn ' + (cfg.waPrimary ? "sec" : "pri") + '" id="fdc" type="button">बंद करें</button></div></div>';
       $("fdc").onclick = close;
+      if (cfg.sharePhoto) {   // फोन के share-sheet से सीधे फोटो WhatsApp पर (जहाँ ब्राउज़र फाइल share करने देता है); नहीं तो WhatsApp चैट खुलती है
+        const inp = $("fdspf");
+        $("fdsp").onclick = () => inp.click();
+        inp.onchange = async () => {
+          const files = Array.from(inp.files || []).slice(0, 6); if (!files.length) return;
+          const text = cfg.wa(vals);
+          try { if (navigator.canShare && navigator.canShare({ files }) && navigator.share) { await navigator.share({ files, text, title: cfg.title }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+          window.open(wa, "_blank", "noopener");
+          $("fdsp").textContent = "WhatsApp खुली — वहाँ 📎 से फोटो जोड़ें";
+        };
+      }
     } catch (err) {
       btn.disabled = false; btn.textContent = "फिर से भेजें";
       m.className = "fd-m err"; m.innerHTML = "भेजना नहीं हो पाया (" + esc(err.name === "AbortError" ? "समय समाप्त" : err.message) + "). WhatsApp से भेज दें: <a href=\"" + wa + '" target="_blank" rel="noopener"><b>WhatsApp खोलें</b></a>';
@@ -1657,8 +1671,9 @@ function drawVivah(rows, S) {
   draw();
 }
 function vivahForm() {
-  return { title: "विवाह योग्य बायोडाटा जुड़वाएँ", intro: "कार्यकारिणी की जाँच के बाद विवरण वेबसाइट पर दिखेगा। फोटो और बायोडाटा अगले चरण में WhatsApp पर भेजें।", action: "vivahRequest", waPrimary: true,
-    done: "आपका विवरण मिल गया। कृपया बच्चे की फोटो और बायोडाटा WhatsApp पर भेज दें; जाँच के बाद सूची में जोड़ दिया जाएगा।",
+  return { title: "विवाह योग्य बायोडाटा जुड़वाएँ", intro: "पहले नीचे की जानकारी भरें। भेजने के बाद फोटो और बायोडाटा WhatsApp से भेजने का बटन आएगा।", action: "vivahRequest", waPrimary: true, sharePhoto: true, waLabel: "💬 WhatsApp खोलें (संदेश तैयार है)",
+    steps: ["“फोटो / बायोडाटा चुनकर भेजें” दबाएँ, बच्चे की साफ़ फोटो और बायोडाटा (फोटो या PDF) चुनें।", "WhatsApp खुलने पर समाज का नंबर चुनकर भेज दें। (नहीं खुले तो नीचे “WhatsApp खोलें” दबाकर 📎 से फोटो जोड़ें।)", "कार्यकारिणी जाँच के बाद सूची में जोड़ देगी।"],
+    done: "आपकी जानकारी मिल गई। अब बस फोटो और बायोडाटा WhatsApp से भेजना बाकी है।",
     fields: [{ k: "name", label: "लड़के / लड़की का नाम", req: 1 }, { k: "gender", label: "लड़का / लड़की", type: "select", opts: ["लड़का", "लड़की"] }, { k: "dob", label: "जन्म तिथि (दिन/माह/साल)", req: 1, ph: "जैसे 15/08/2000" },
       { k: "height", label: "कद (वैकल्पिक)", ph: "जैसे 5 फीट 6 इंच" }, { k: "education", label: "शिक्षा", req: 1 }, { k: "occupation", label: "व्यवसाय / नौकरी", req: 1 }, { k: "gotra", label: "गोत्र (वैकल्पिक)" },
       { k: "native", label: "मूल निवास (गाँव)", req: 1 }, { k: "city", label: "वर्तमान शहर", req: 1 }, { k: "father", label: "पिता का नाम", req: 1 }, { k: "mobile", label: "परिवार का मोबाइल नंबर", type: "tel", req: 1 },
