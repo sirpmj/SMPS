@@ -663,7 +663,14 @@ dialog.fd::backdrop { background: rgba(7, 20, 43, .6); }
 .vv-t { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
 .vv-t dt { color: var(--mut); font-weight: 600; } .vv-t dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .fd-steps { text-align: left; margin: 6px 0 12px; padding-left: 22px; font-size: 14.5px; line-height: 1.6; color: var(--ink); } .fd-steps li { margin-bottom: 4px; }
-.vv-tools { display: flex; gap: 8px; flex-wrap: wrap; } .vv-tools input { flex: 2 1 220px; min-width: 0; } .vv-tools select { flex: 1 1 140px; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+.vv-tools { display: grid; gap: 8px; margin: 4px 0 6px; } .vv-tools[hidden] { display: none; }
+.vv-tools input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.vv-frow { display: flex; gap: 8px; } .vv-frow select { flex: 1 1 0; min-width: 0; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-overflow: ellipsis; }
+@media (min-width: 701px) { .vv-tools { grid-template-columns: 2fr 3fr; align-items: center; } }
+@media (max-width: 700px) { .vv-frow select { font-size: 13.5px; padding: 8px 5px; } .vv-ph { aspect-ratio: 1 / 1; } }
+.vv-a .sbtn { white-space: nowrap; } @media (max-width: 700px) { .vv-a { flex-wrap: nowrap; gap: 6px; } .vv-a .sbtn { font-size: 12px !important; padding: 0 3px !important; min-width: 0; } }
+.vv-more .btn { background: var(--surface); border: 1.5px solid var(--brand); color: var(--brand); font-weight: 700; opacity: 1; }
+#vvAdd { white-space: nowrap; font-size: clamp(12.5px, 3.7vw, 16px); padding-left: 14px; padding-right: 14px; max-width: 100%; }
 .vv-cnt { margin: 8px 2px 0; font-size: 13.5px; color: var(--mut); } .vv-more { display: flex; justify-content: center; margin-top: 14px; }
 .vv-note { font-size: 13px; color: var(--mut); line-height: 1.55; margin: 8px 0 0; }
 @media (max-width: 700px) { .vv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .vv-n { font-size: 16px; } .vv-r { font-size: 13.5px; } .vv-i { padding: 11px; } .vv-a .sbtn { font-size: 12.5px; padding: 0 6px; } }
@@ -875,10 +882,9 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
   <section class="s gut" id="vivah" hidden>
     <div class="in">
       <div class="sh"><span class="tag">विवाह</span><h2>विवाह योग्य लड़के-लड़कियाँ</h2><p>समाज के जिन बच्चों का विवाह अभी बाकी है, उनका परिचय और बायोडाटा। रिश्ते की बात सीधे परिवार से करें।</p></div>
-      <div class="vy-bar vv-tools" id="vvTools" hidden><input id="vvQ" type="search" placeholder="नाम, शिक्षा, गोत्र या शहर खोजें" aria-label="खोजें"><select id="vvCity" aria-label="शहर"></select><select id="vvAge" aria-label="उम्र"><option value="">सभी उम्र</option><option value="18-24">18–24 वर्ष</option><option value="25-28">25–28 वर्ष</option><option value="29-32">29–32 वर्ष</option><option value="33-99">33+ वर्ष</option></select></div>
+      <div class="vv-tools" id="vvTools" hidden><input id="vvQ" type="search" placeholder="नाम, शिक्षा, गोत्र या शहर खोजें" aria-label="खोजें"><div class="vv-frow"><select id="vvGen" aria-label="लड़का / लड़की"><option value="">सभी</option><option value="m">लड़के</option><option value="f">लड़कियाँ</option></select><select id="vvCity" aria-label="शहर"></select><select id="vvAge" aria-label="उम्र"><option value="">सभी उम्र</option><option value="18-24">18–24 वर्ष</option><option value="25-28">25–28 वर्ष</option><option value="29-32">29–32 वर्ष</option><option value="33-99">33+ वर्ष</option></select></div></div>
       <p class="vv-cnt" id="vvCount" aria-live="polite"></p>
-      <div class="chips" id="vvChips"></div>
-      <div class="vv" id="vvList"></div>
+            <div class="vv" id="vvList"></div>
       <div class="vv-more" id="vvMoreW" hidden><button class="btn sec" id="vvMore" type="button">और दिखाएँ</button></div>
       <div class="vy-add2" id="vvAddW"><button class="btn pri" id="vvAdd" type="button">+ अपना / बच्चे का बायोडाटा जुड़वाएँ</button></div>
     </div>
@@ -1639,7 +1645,7 @@ function drawVivah(rows, S) {
   if (!show) return;
   const addOff = /^(false|no|0|hide|band|nahi)$/i.test(String((S && S.ShowVivahEntry) || "").trim());
   $("vvAddW").hidden = addOff; $("vvAdd").onclick = () => openForm(vivahForm());
-  let gf = "", q = "", cityF = "", ageF = "", page = 1; const PER = 12;   // ek baar mein 12 card, "और दिखाएँ" se aur
+  let gf = "", q = "", cityF = "", ageF = "", page = 1; const PER = 8;   // ek baar mein 8 card, "और दिखाएँ" se aur
   const sub = x => [x.age ? x.age + " वर्ष" : "", x.ht].filter(Boolean).join(" · ");
   const waMsg = x => "🙏 जय श्रीयादे माता की 🙏\nमेवाड़ प्रजापत समाज वापी की वेबसाइट पर " + x.n + " का बायोडाटा देखा। विवाह के संबंध में बात करना चाहते हैं।";
   const open = i => {
@@ -1658,7 +1664,7 @@ function drawVivah(rows, S) {
   };
   const draw = () => {
     const nb = list.filter(x => !x.f).length, ng = list.length - nb;
-    $("vvChips").innerHTML = nb && ng ? [["", "सभी (" + list.length + ")"], ["m", "लड़के (" + nb + ")"], ["f", "लड़कियाँ (" + ng + ")"]].map(c => '<button type="button" class="chip" aria-pressed="' + (gf === c[0]) + '" data-g="' + c[0] + '">' + esc(c[1]) + "</button>").join("") : "";
+    $("vvGen").style.display = nb && ng ? "" : "none";
     const ar = ageF ? ageF.split("-").map(Number) : null;
     const all = list.map((x, i) => i).filter(i => { const x = list[i]; return (!gf || (gf === "f") === x.f) && (!cityF || x.city === cityF) && (!ar || (+x.age >= ar[0] && +x.age <= ar[1])) && (!q || smatch_(x.n + " " + x.edu + " " + x.occ + " " + x.gotra + " " + x.nat + " " + x.city, q)); });
     const idx = all.slice(0, page * PER);
@@ -1674,7 +1680,7 @@ function drawVivah(rows, S) {
     $("vvTools").hidden = list.length < 4;
     if (!$("vvCity").options.length) { const cs = Array.from(new Set(list.map(x => x.city).filter(Boolean))).sort((a, b) => a.localeCompare(b, "hi")); $("vvCity").innerHTML = '<option value="">सभी शहर</option>' + cs.map(c => "<option>" + esc(c) + "</option>").join(""); }
   };
-  $("vvChips").onclick = e => { const b = e.target.closest("button[data-g]"); if (b) { gf = b.dataset.g; page = 1; draw(); } };
+  $("vvGen").onchange = e => { gf = e.target.value; page = 1; draw(); };
   $("vvCity").onchange = e => { cityF = e.target.value; page = 1; draw(); };
   $("vvAge").onchange = e => { ageF = e.target.value; page = 1; draw(); };
   $("vvMore").onclick = () => { page++; draw(); };

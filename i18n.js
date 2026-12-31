@@ -74,6 +74,8 @@
 "+ अपना / बच्चे का बायोडाटा जुड़वाएँ": "+ Add biodata (self / child)",
 "बायोडाटा देखें": "View biodata",
 "सभी शहर": "All cities",
+"लड़के": "Boys",
+"लड़कियाँ": "Girls",
 "सभी उम्र": "All ages",
 "और दिखाएँ": "Show more",
 "पूरा बायोडाटा खोलें": "Open full biodata",

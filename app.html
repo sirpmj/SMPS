@@ -2586,7 +2586,8 @@ const CRUD_ALLOWED_TABS = {
   "Notices":       { idPrefix: "NTC",  allowEditDelete: true },    // 🆕 v1.277
   "Photos":        { idPrefix: "PHO", allowEditDelete: true },    // 🆕 v1.292: kai photo ek saath
   "Vivah":         { idPrefix: "VIV", idDigits: 3, allowEditDelete: true },  // 💍 विवाह योग्य बायोडाटा (sheet mein "ID" column chahiye)
-  "Vyapar":        { idPrefix: "VYP", idDigits: 3, allowEditDelete: true }   // 🏪 व्यवसाय सूची + विज्ञापन (sheet mein "ID" column chahiye)
+  "Vyapar":        { idPrefix: "VYP", idDigits: 3, allowEditDelete: true },  // 🏪 व्यवसाय सूची + विज्ञापन (sheet mein "ID" column chahiye)
+  "Contacts":      { idPrefix: "CON", idDigits: 3, allowEditDelete: true }   // 📞 महत्वपूर्ण संपर्क (sheet mein "ID" column chahiye)
 };
 
 // 🆕 Yeh columns webapp KHUD compute karke table mein dikhata hai (Cash Book,
@@ -6375,7 +6376,7 @@ if (currentTab === "Meetings") {
     if (!columns.some(c => re.test(String(c).trim()))) columns.push(nm);
   });
 }
-  let html = "<table" + (useLatestFirst ? ' data-latest-first="1"' : "") + (["Meetings", "News", "Notices"].includes(currentTab) ? ' data-tab="' + currentTab + '"' : "") + "><thead><tr>";
+  let html = "<table" + (useLatestFirst ? ' data-latest-first="1"' : "") + (["Meetings", "News", "Notices"].includes(currentTab) ? ' data-tab="' + currentTab + '"' : "") + (["Boli", "Donation", "Meetings", "Vyapar"].includes(currentTab) ? ' data-two-row="1"' : "") + "><thead><tr>";
   columns.forEach(c => html += `<th onclick="sortBy('${c.replace(/'/g,"\\'")}')">${c}</th>`);
   html += "<th>Actions</th></tr></thead><tbody>";
   pageData.forEach(row => {
@@ -6595,7 +6596,7 @@ function renderActionButtons(row, encId) {
     btns.push(abBtn_("ab-wa", "wa", "WhatsApp भेजें", "", `target="_blank" href="https://api.whatsapp.com/send?text=${encodeURIComponent(_msg)}"`));
     btns.push(abBtn_("ab-copy", "copy", "संदेश कॉपी करें", "", `href="#" data-msg="${encodeURIComponent(_msg)}" onclick="copyText_(decodeURIComponent(this.dataset.msg));return false;"`));
   } else if (actions.includes("WHATSAPP")) {
-    let mobile = row[SETTINGS?.MobileColumn] || row["Mobile"] || "";
+    let mobile = row[SETTINGS?.MobileColumn] || row["Mobile"] || row[Object.keys(row).find(k => /^(mobile|मोबाइल|phone|फ़ोन|फोन)/i.test(String(k).trim())) || ""] || "";
     // v1.296: row mein Mobile na ho (Fund Ledger / Expenses ...) to Members sheet se naam ke hisaab se number lo
     if (!String(mobile).replace(/\D/g, "")) { try { const _n = displayMemberFromRow_(row) || getRowMemberName_(row); if (_n && !isAnonMember_(_n)) mobile = getUserMobileFromMembers(String(_n).trim()) || ""; } catch (e) {} }
     mobile = String(mobile).replace(/\D/g, ""); // remove any non-digit characters
@@ -12254,6 +12255,9 @@ if(/[?&]new=1\b/.test(location.search)||location.hash==="#new"){if(document.read
   html body #contentArea .abtns.ab-flex { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: center !important; gap: 5px !important; min-width: 0 !important; }
   html body #contentArea .abtns.ab-flex .ab-row { display: contents !important; }
   html body #contentArea .abtns.ab-flex .ab-btn { flex: 0 0 auto !important; }
+  /* Boli · Donation · Meetings · Vyapar: buttons zyada hain — 2 row (upar badi, neeche chhoti) */
+  html body #contentArea table[data-two-row] .abtns.ab-flex { flex-direction: column !important; align-items: stretch !important; gap: 5px !important; }
+  html body #contentArea table[data-two-row] .abtns.ab-flex .ab-row { display: flex !important; justify-content: center !important; gap: 5px !important; }
 }
 </style>
 <script id="uxPackJs">
