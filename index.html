@@ -468,6 +468,13 @@ footer { padding-block: 18px calc(18px + env(safe-area-inset-bottom, 0px)); } fo
   .cta .btn{flex:1 1 0;min-width:0;padding:0 6px;min-height:42px;font-size:clamp(12.5px,3.7vw,15px);white-space:nowrap;border-radius:11px}
 }
 #heroT em { display: inline; margin-left: .25em; }
+footer.gut { padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: left; font-size: 13.5px; line-height: 1.45; }
+footer .ft-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
+footer .ft-top b { font-size: 18px; margin: 0; }
+footer .ft-top .fl { margin: 0; gap: 4px 16px; }
+footer .ft-bot { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.18); margin-top: 10px; padding-top: 8px; font-size: 12.5px; }
+footer .ft-bot > div { font-size: inherit; margin: 0; }
+@media (max-width: 700px) { footer.gut { text-align: center; } footer .ft-top, footer .ft-bot, footer .ft-top .fl { justify-content: center; } }
 /* hero buttons: har screen par ek line */
 .hero .cta { flex-wrap: nowrap; }
 .hero .cta .btn { white-space: nowrap; }
@@ -773,7 +780,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 @media (min-width: 640px) { .adsl { padding-inline: 44px; } .adsl-n.prev { left: 0; } .adsl-n.next { right: 0; } }
 
 /* ---- पूरी चौड़ाई: दोनों तरफ़ खाली जगह नहीं ---- */
-.in { max-width: none; }
+.in { max-width: 1240px; }
 .gut { padding-inline: max(28px, env(safe-area-inset-left, 0px)) max(28px, env(safe-area-inset-right, 0px)); }
 @media (max-width: 700px) { .gut { padding-inline: 16px; } }
 @media (min-width: 1024px) { .hero.gut, section.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } }
@@ -795,7 +802,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 <body>
 <header class="nav gut">
   <div class="in">
-    <a class="brand" href="#top" aria-label="मेवाड़ प्रजापत समाज वापी"><i></i><b>मेवाड़ प्रजापत समाज</b></a>
+    <a class="brand" href="#top" aria-label="मेवाड़ प्रजापत समाज वापी"><i></i><b>मेवाड़ प्रजापत समाज-वापी</b></a>
     <nav class="links" aria-label="मुख्य मेन्यू">
       <a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#adsBand" hidden>व्यवसाय</a><a href="#pratibha" hidden>प्रतिभा</a><a href="#vivah" hidden>विवाह</a><a href="#gallery">फोटो</a><a href="#parichay">परिचय</a><a class="upi-go" href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a>
     </nav>
@@ -865,7 +872,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 
   <section class="s gut" id="seva" hidden>
     <div class="in">
-      <div class="sh sv-h" id="sevaHead" role="button" tabindex="0" aria-expanded="false" aria-controls="sevaBody"><span class="tag">सेवा</span><h2>सेवा सहयोगी <i class="sv-ar" aria-hidden="true">▾</i></h2><p>आयोजन में सेवा का संकल्प लेने वाले समस्त बंधुओं का हार्दिक आभार। <b id="sevaN"></b></p></div>
+      <div class="sh sv-h" id="sevaHead" role="button" tabindex="0" aria-expanded="false" aria-controls="sevaBody"><span class="tag">सेवा</span><h2>सेवा सहयोगी <span id="sevaY"></span> <i class="sv-ar" aria-hidden="true">▾</i></h2><p>आयोजन में सेवा का संकल्प लेने वाले समस्त बंधुओं का हार्दिक आभार। <b id="sevaN"></b></p></div>
       <div id="sevaBody" hidden>
       <div class="chips" id="sevaYrs" role="group" aria-label="साल चुनें" hidden></div>
       <div class="sv" id="sevaList"></div>
@@ -1035,12 +1042,10 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 </div>
 <footer class="gut">
   <div class="in">
-    <b id="fName2">श्री मेवाड़ प्रजापत समाज-वापी</b>
-    <div id="fReg2">Reg No: A/1221</div>
-    <div class="fl"><a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#gallery">फोटो</a><a href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a></div>
-    <div id="fAddr" style="margin-bottom:6px"></div>
-    <div style="font-size:14px">© <span id="yr"></span> श्री मेवाड़ प्रजापत समाज-वापी। सर्वाधिकार सुरक्षित। · वेबसाइट v1.308</div>
-    <div class="vis" id="visBox" hidden title="सिर्फ़ गिनती — किसी की कोई निजी जानकारी नहीं ली जाती">👁 कुल दर्शक: <b id="visN">–</b></div>
+    <div class="ft-top"><div><b id="fName2">श्री मेवाड़ प्रजापत समाज-वापी</b>
+    <div id="fReg2">Reg No: A/1221</div><div id="fAddr"></div></div><div class="fl"><a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#gallery">फोटो</a><a href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a></div></div>
+    <div class="ft-bot"><div>© <span id="yr"></span> श्री मेवाड़ प्रजापत समाज-वापी। सर्वाधिकार सुरक्षित। · वेबसाइट v1.308</div>
+    <div class="vis" id="visBox" hidden title="सिर्फ़ गिनती — किसी की कोई निजी जानकारी नहीं ली जाती">👁 कुल दर्शक: <b id="visN">–</b></div></div>
   </div>
 </footer>
 
@@ -1597,6 +1602,7 @@ function drawSeva(rows, S) {
     const map = new Map();
     (cur === "*" ? years : [cur]).forEach(y => by.get(y).forEach((sv, who) => { if (!map.has(who)) map.set(who, []); sv.forEach(x => { if (map.get(who).indexOf(x) < 0) map.get(who).push(x); }); }));
     $("sevaN").textContent = map.size + " सहयोगी";
+    $("sevaY").textContent = cur === "*" ? years.filter(Boolean).slice().sort().join(", ") : (cur || "");
     $("sevaList").innerHTML = Array.from(map.entries()).map(card).join("");
     const ch = $("sevaYrs");
     if (years.length > 1) {
@@ -1656,6 +1662,7 @@ function drawVivah(rows, S) {
   const sec = $("vivah"); if (!sec) return;
   const off = /^(false|no|0|hide|band|nahi)$/i.test(String((S && S.ShowVivah) || "").trim());
   const g = (r, re) => { const k = Object.keys(r).find(k => re.test(String(k).trim())); return k ? String(r[k] == null ? "" : r[k]).trim() : ""; };
+  const pic = r => Object.keys(r).filter(k => /photo|image|pic|फोटो|तस्वीर/i.test(k)).map(k => String(r[k] == null ? "" : r[k]).trim()).find(Boolean) || "";
   const done = /(done|हो ?गई|हो ?गया|engaged|सगाई|married|विवाहित|closed|फाइनल|final)/i;
   const list = (Array.isArray(rows) ? rows : []).filter(r => on(r.ShowOnHome == null ? "" : r.ShowOnHome) && !done.test(g(r, /^(status|स्थिति)$/i)))
     .map(r => {
@@ -1666,9 +1673,10 @@ function drawVivah(rows, S) {
       return { f: /(लड़की|लडकी|कन्या|बेटी|girl|female|^f$)/i.test(gen), n: g(r, /^(name|नाम)$/i), age, ht: g(r, /^(height|कद|ऊँचाई|ऊंचाई)$/i), edu: g(r, /^(education|qualification|शिक्षा)$/i), occ: g(r, /^(occupation|job|work|profession|नौकरी|व्यवसाय|काम)$/i),
         gotra: g(r, /^(gotra|गोत्र)$/i), nat: g(r, /^(native|native ?place|village|place of origin|मूल ?निवास|गाँव|गांव|मूल ?स्थान)$/i), city: g(r, /^(city|current ?city|शहर|वर्तमान ?शहर)$/i),
         fa: g(r, /^(father|father name|पिता|पिता का नाम)$/i), m: g(r, /^(mobile|mob|phone|मोबाइल)$/i).replace(/\D/g, "").slice(-10),
-        ph: vvPhoto_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 900), phAlt: vvAlt_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 900), phBig: vvPhoto_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 1400), phBigAlt: vvAlt_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 1400), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
+        ph: vvPhoto_(pic(r), 900), phAlt: vvAlt_(pic(r), 900), phBig: vvPhoto_(pic(r), 1400), phBigAlt: vvAlt_(pic(r), 1400), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
     }).filter(x => x.n && x.n.length < 120).reverse();   // sabse nayi entry sabse pehle
   const show = !off && (list.length > 0 || on((S && S.ShowVivah) || ""));
+  if (/[?&]check=vivah/.test(location.search)) alert("Vivah rows: " + (rows || []).length + "\nColumns: " + Object.keys((rows || [])[0] || {}).join(", ") + "\nPhoto wali rows: " + (rows || []).filter(pic).length + "\nPehla photo link: " + ((rows || []).map(pic).find(Boolean) || "(khali)"));
   sec.hidden = !show; document.querySelectorAll('a[href="#vivah"]').forEach(a => { a.hidden = !show; });
   if (!show) return;
   const addOff = /^(false|no|0|hide|band|nahi)$/i.test(String((S && S.ShowVivahEntry) || "").trim());
