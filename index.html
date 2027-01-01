@@ -1434,6 +1434,7 @@ function drawContact(S) {
   if (S.Address) out.push(row("पता", S.Address, '<a class="sbtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.Address) + '" target="_blank" rel="noopener">नक्शा</a>', " addr"));
   if (S.Contact) out.push(row("फोन", S.Contact, '<a class="sbtn" href="tel:' + tel(S.Contact) + '">कॉल</a><a class="sbtn g" href="' + wa(S.Contact) + '" target="_blank" rel="noopener">WhatsApp</a>'));
   if (S.Email) out.push(row("ईमेल", S.Email, '<a class="sbtn" href="mailto:' + esc(S.Email) + '">भेजें</a>'));
+  out.push(row("YouTube", "@ShreeMewadPrajapatSamaj-Vapi", '<a class="sbtn" href="https://www.youtube.com/@ShreeMewadPrajapatSamaj-Vapi" target="_blank" rel="noopener">देखें</a>'));
   out.push(row("पोर्टल", "सदस्य लॉगिन और भुगतान", '<a class="sbtn g" href="' + PORTAL + '">खोलें</a>'));
   $("contact").innerHTML = out.join("");
   $("fAddr").textContent = S.Address || "";
