@@ -11028,7 +11028,44 @@ if ('serviceWorker' in navigator) {
   };
   /* ---- 📞 समाज के महत्वपूर्ण संपर्क: Google Sheet से (नाम: Settings की ContactsSheet, वरना "Contacts" / "ImportantContacts" / "Sampark"). Sheet बदलते ही ऐप में दिखता है; नंबर ऐप के code में नहीं रखे (repo public है) ---- */
   window.openContacts_ = async function (fresh) {
-    const m = openModal_("📞 समाज के महत्वपूर्ण संपर्क"), body = m.body;
+    const m = openModal_("📞 समाज के महत्वपूर्ण संपर्क");
+    const tabBar = document.createElement("div"), pane1 = document.createElement("div"), pane2 = document.createElement("div"), body = pane2;   // body = "अन्य शहर / गाँव" वाला हिस्सा (नीचे का पुराना code इसी में चलता है)
+    tabBar.style.cssText = "display:flex;gap:6px;margin:0 0 10px;overflow-x:auto";
+    const tabBtn = (t, on) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.cssText = "flex:0 0 auto;white-space:nowrap;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid #7c3aed;background:" + (on ? "#7c3aed" : "#fff") + ";color:" + (on ? "#fff" : "#7c3aed"); return b; };
+    const tb1 = tabBtn("वापी — हमारी कार्यकारिणी", true), tb2 = tabBtn("अन्य शहर / गाँव के संपर्क", false);
+    const showTab = n => { pane1.style.display = n === 1 ? "" : "none"; pane2.style.display = n === 2 ? "" : "none"; [[tb1, 1], [tb2, 2]].forEach(([b, k]) => { b.style.background = n === k ? "#7c3aed" : "#fff"; b.style.color = n === k ? "#fff" : "#7c3aed"; }); };
+    tb1.onclick = () => showTab(1); tb2.onclick = () => showTab(2);
+    tabBar.appendChild(tb1); tabBar.appendChild(tb2); m.body.appendChild(tabBar); m.body.appendChild(pane1); m.body.appendChild(pane2); showTab(1);
+    const ctCss = document.createElement("style");
+    ctCss.textContent = ".ct-row{display:flex;align-items:center;gap:7px;padding:6px 4px;border-bottom:1px solid #e2e8f0;white-space:nowrap;font-size:14px}.ct-row:nth-child(even){background:#f8fafc}.ct-c{flex:0 0 26%;max-width:150px;overflow:hidden;text-overflow:ellipsis;color:#6d28d9;font-weight:700;font-size:13px}.ct-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#0f172a}.ct-n i{font-style:normal;font-weight:500;color:#64748b;font-size:12.5px}.ct-m{flex:0 0 auto;font-weight:600;color:#334155;font-size:13.5px}.ct-b{flex:0 0 auto;display:flex;gap:5px}.ct-b a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;color:#fff;font-size:16px;text-decoration:none}.ct-b a.c{background:#0b63d6}.ct-b a.w{background:#15803d}.ct-h{margin:12px 0 4px;font-weight:800;color:#0f172a;font-size:14.5px}@media (max-width:480px){.ct-row{font-size:13px;gap:5px}.ct-c{flex-basis:24%;font-size:12px}.ct-m{font-size:12.5px}.ct-b a{width:32px;height:32px}}";
+    tabBar.appendChild(ctCss);
+    (async () => {   // tab 1: HomeStructure se पदाधिकारी + वरिष्ठ सलाहकार (login page jaisa hi data)
+      const escH = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const f10 = n => n.slice(0, 5) + " " + n.slice(5);
+      const btns = mob => mob ? '<span class="ct-m">' + f10(mob) + '</span><span class="ct-b"><a class="c" href="tel:+91' + mob + '" title="कॉल" aria-label="कॉल">📞</a><a class="w" href="https://wa.me/91' + mob + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a></span>' : "";
+      pane1.innerHTML = '<p class="muted">⏳ लोड हो रही है...</p>';
+      let data = []; try { data = await fetchSheet("HomeStructure", !!fresh); } catch (e) {}
+      const offG = [], adv = [];
+      (data || []).forEach(row => {
+        if (row["Salakar"]) String(row["Salakar"]).split("\n").map(n => n.trim()).filter(Boolean).forEach(n => {
+          const mob = (n.match(/(\d{10})/) || [])[1] || "", clean = n.replace(/[-–,]?\s*\d{10}/, "").trim(), parts = clean.split(",").map(x => x.trim()).filter(Boolean);
+          adv.push({ n: parts[0] || clean, sub: parts.slice(1).join(", "), m: mob });
+        });
+        if (row["Padhadhikari"]) String(row["Padhadhikari"]).split(/\n\s*\n/).forEach(b => {
+          const parts = b.split("–"); if (parts.length < 2) return;
+          const title = parts[0].trim();
+          parts[1].split(",").map(x => x.trim()).forEach(n => {
+            const mob = (n.match(/(\d{10})$/) || [])[1] || "", cn = n.replace(/-\s*\d{10}$/, "").replace(/\d{10}$/, "").trim(); if (!cn) return;
+            let g = offG.find(x => x.t === title); if (!g) offG.push(g = { t: title, l: [] }); g.l.push({ n: cn, m: mob });
+          });
+        });
+      });
+      const nOff = offG.reduce((a, g) => a + g.l.length, 0);
+      tb1.textContent = "वापी — हमारी कार्यकारिणी" + (nOff + adv.length ? " (" + (nOff + adv.length) + ")" : "");
+      if (!nOff && !adv.length) { pane1.innerHTML = '<p class="muted">कार्यकारिणी की जानकारी उपलब्ध नहीं (HomeStructure sheet जाँचें)।</p>'; return; }
+      pane1.innerHTML = (nOff ? '<div class="ct-h">कार्यकारिणी</div>' + offG.map(g => g.l.map((p, i) => '<div class="ct-row"><span class="ct-c" title="' + escH(g.t) + '">' + (i === 0 ? escH(g.t) : "") + '</span><span class="ct-n">' + escH(p.n) + '</span>' + btns(p.m) + '</div>').join("")).join("") : "") +
+        (adv.length ? '<div class="ct-h">वरिष्ठ सलाहकार</div>' + adv.map(p => '<div class="ct-row"><span class="ct-n">' + escH(p.n) + (p.sub ? ' <i>· ' + escH(p.sub) + '</i>' : "") + '</span>' + btns(p.m) + '</div>').join("") : "");
+    })();
     m.foot.appendChild(modalBtn_("🔄 ताज़ा करें", "#0f766e", () => { m.close(); window.openContacts_(true); }));
     m.foot.appendChild(modalBtn_("बंद करें", "#64748b", m.close));
     const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
