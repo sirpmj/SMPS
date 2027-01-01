@@ -5999,13 +5999,15 @@ function fillYearFilter(data) {
       opt.value = y; opt.textContent = y;
       yearSelect.appendChild(opt);
     });
-    if (prev && years.includes(+prev)) {
-      yearSelect.value = prev;
-    } else if (!yearSelect.dataset.userTouched) {
-      // 🆕 Sirf pehli baar (jab tak user ne khud kabhi kuch select nahi kiya) —
-      // default current year rahega, "सभी वर्ष"/koi purana saal nahi.
-      yearSelect.value = String(currentYear);
-    }
+    // 🆕 Naya saal shuru hote hi (jaise 1 Jan) current year ka abhi koi record nahi hota — tab "No records found"
+    // dikhta tha. Isliye default = current year, par agar us saal ka data nahi hai to sabse naya data wala saal.
+    const dataYears = new Set();
+    (data || []).forEach(r => { if (!r) return; const d = parseRowDate_(r["Date"]); if (d) dataYears.add(d.getFullYear()); else { const y = parseInt(r["Year"] || r["year"], 10); if (!isNaN(y)) dataYears.add(y); } });
+    const defYear = (!dataYears.size || dataYears.has(currentYear)) ? currentYear : Math.max(...dataYears);
+    const touched = !!yearSelect.dataset.userTouched;
+    if (!touched) yearSelect.value = String(defYear);                      // user ne kuch nahi chuna: har tab ke apne data ke hisaab se default
+    else if (prev !== "" && years.includes(+prev)) yearSelect.value = prev;   // user ne khud chuna saal
+    else if (prev === "") yearSelect.value = "";                             // user ne "सभी वर्ष" chuna
   }
 
   // 🆕 Financial Year dropdown (अप्रैल–मार्च) — jaise "2024-25"
