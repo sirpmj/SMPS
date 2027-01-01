@@ -755,7 +755,14 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .in { max-width: 1280px; }
 .ad-s .ad-img, .sad img { aspect-ratio: auto; height: auto; object-fit: contain; }
 .ad-s .ad-img { margin-block: auto; }
+/* mobile: एक बार में एक पूरा ad; tablet: 2; desktop: 3 */
+.adsl-t { overscroll-behavior-x: contain; }
+.ad-s { flex-basis: 100%; min-width: 0; scroll-snap-stop: always; }
 @media (min-width: 640px) { .ad-s { flex-basis: calc((100% - 14px) / 2); } }
+@media (min-width: 1060px) { .ad-s { flex-basis: calc((100% - 28px) / 3); } }
+.adsl-d { flex-wrap: wrap; }
+@media (max-width: 639px) { .adsl-n { display: none; } }
+@media (min-width: 640px) { .adsl { padding-inline: 44px; } .adsl-n.prev { left: 0; } .adsl-n.next { right: 0; } }
 </style>
 
 <style>
