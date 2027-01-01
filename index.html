@@ -732,7 +732,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .sad .sad-a a { min-height: 28px; display: inline-flex; align-items: center; padding: 0 9px; border-radius: 8px; background: #fff; color: #7c2d12; font-size: 12px; font-weight: 700; text-decoration: none; }
 .sad .sad-a a.g { background: #159443; color: #fff; }
 @media (min-width: 1024px) { .sad { display: block; } }
-@media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; } }
+@media (min-width: 1024px) and (max-width: 1639px) { .sad { top: auto; bottom: 18px; } }
 
 /* ---- महत्वपूर्ण संपर्क सूची (एक पंक्ति = एक संपर्क) ---- */
 .cl-wrap { padding: 6px 2px 4px; } .cl-sub { margin: 2px 0 10px; color: var(--mut); font-size: 14px; } .chips [hidden] { display: none; } #orgTabs { margin-bottom: 12px; flex-wrap: nowrap; overflow-x: auto; } #orgTabs .chip { white-space: nowrap; flex: 0 0 auto; }
@@ -750,6 +750,12 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .cl-b a { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 9px; color: #fff; font-size: 16px; text-decoration: none; }
 .cl-b a.c { background: var(--brand); } .cl-b a.w { background: var(--ok); }
 @media (max-width: 520px) { .cl-row { font-size: 13px; gap: 5px; padding: 7px 8px; } .cl-c { flex-basis: 20%; font-size: 12px; } .cl-m { font-size: 12.5px; } .cl-b a { width: 32px; height: 32px; } }
+
+/* ---- चौड़ा page + पूरा विज्ञापन ---- */
+.in { max-width: 1280px; }
+.ad-s .ad-img, .sad img { aspect-ratio: auto; height: auto; object-fit: contain; }
+.ad-s .ad-img { margin-block: auto; }
+@media (min-width: 640px) { .ad-s { flex-basis: calc((100% - 14px) / 2); } }
 </style>
 
 <style>
@@ -1815,7 +1821,7 @@ function sideAd_(list, S) {
   document.body.appendChild(el);
   /* आकार: Settings AdsSideWidth = पिक्सेल (120–360, जैसे 230) या AdsSideSize = SMALL / MEDIUM / LARGE / XL — बड़ी screen पर content से टकराए नहीं, इसलिए जगह के हिसाब से अपने-आप सीमित */
   const px = parseFloat(String(S.AdsSideWidth || "").replace(/[^\d.]/g, "")), mapW = { SMALL: 150, MEDIUM: 190, LARGE: 240, XL: 300 }, want = px > 0 ? Math.max(120, Math.min(360, px)) : (mapW[String(S.AdsSideSize || "").trim().toUpperCase()] || 190);
-  const fit = () => { const room = Math.floor((innerWidth - 1160) / 2) - 24; el.style.setProperty("--sadw", (innerWidth >= 1560 ? Math.max(120, Math.min(want, room)) : want) + "px"); };
+  const fit = () => { const room = Math.floor((innerWidth - 1280) / 2) - 24; el.style.setProperty("--sadw", (innerWidth >= 1640 ? Math.max(120, Math.min(want, room)) : want) + "px"); };
   fit(); window.addEventListener("resize", fit);
   let i = 0;
   const show = () => {
