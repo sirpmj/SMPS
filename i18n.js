@@ -74,6 +74,8 @@
 "+ अपना / बच्चे का बायोडाटा जुड़वाएँ": "+ Add biodata (self / child)",
 "बायोडाटा देखें": "View biodata",
 "सभी शहर": "All cities",
+"वापी — हमारी कार्यकारिणी": "Vapi — Our Executive Committee",
+"अन्य शहर / गाँव के संपर्क": "Contacts in other cities / villages",
 "उम्र": "Age",
 "📞 संपर्क दिखाएँ": "📞 Show contact",
 "गोत्र छोड़ें": "Exclude gotra",

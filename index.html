@@ -735,7 +735,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 @media (min-width: 1024px) and (max-width: 1559px) { .sad { top: auto; bottom: 18px; } }
 
 /* ---- महत्वपूर्ण संपर्क सूची (एक पंक्ति = एक संपर्क) ---- */
-.cl-wrap { padding: 10px 2px 4px; }
+.cl-wrap { padding: 6px 2px 4px; } .cl-sub { margin: 2px 0 10px; color: var(--mut); font-size: 14px; } .chips [hidden] { display: none; } #orgTabs { margin-bottom: 12px; flex-wrap: nowrap; overflow-x: auto; } #orgTabs .chip { white-space: nowrap; flex: 0 0 auto; }
 .cl-bar { margin: 0 0 8px; }
 .cl-q { width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; background: var(--surface); color: var(--ink); }
 .cl-cnt { margin: 0 0 6px; font-size: 13px; color: var(--mut); }
@@ -857,8 +857,20 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
   <section class="s gut" id="sangathan">
     <div class="in">
       <div class="sh"><span class="tag">संगठन</span><h2>हमारी कार्यकारिणी</h2><p>समाज का मार्गदर्शन और संचालन करने वाले पदाधिकारी।</p></div>
+      <div class="chips" id="orgTabs" role="tablist"><button type="button" class="chip" role="tab" aria-pressed="true" data-p="paneVapi">वापी — हमारी कार्यकारिणी</button><button type="button" class="chip" role="tab" aria-pressed="false" data-p="paneAnya" id="tabAnya" hidden>अन्य शहर / गाँव के संपर्क</button></div>
+      <div id="paneVapi">
       <details class="acc" id="accOff"><summary><span>कार्यकारिणी</span><i class="cnt" id="cntOff"></i></summary><div class="people" id="offList"></div></details>
       <details class="acc" id="accAdv"><summary><span>वरिष्ठ सलाहकार</span><i class="cnt" id="cntAdv"></i></summary><div class="people" id="advList"></div></details>
+      </div>
+      <div id="paneAnya" hidden>
+        <h3 class="sub" id="clTitle" style="margin-top:0">समाज के महत्वपूर्ण संपर्क</h3>
+        <p class="cl-sub">अलग-अलग शहरों और गाँवों में समाज के प्रमुख जन।</p>
+        <div class="cl-wrap">
+          <div class="cl-bar"><input class="cl-q" id="clQ" type="search" placeholder="🔎 नाम, शहर या नंबर खोजें" aria-label="संपर्क खोजें"></div>
+          <p class="cl-cnt" id="clCnt"></p>
+          <div class="cl-list" id="clList"></div>
+        </div>
+      </div>
       <div id="statsWrap" hidden><h3 class="sub" style="margin-top:8px">समाज एक नज़र में</h3>
       <div class="stats" id="stats"></div></div>
     </div>
@@ -967,19 +979,6 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
           <p class="note">नीचे दिया गया विवरण कॉपी करने के लिए "कॉपी" दबाएँ।</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="s gut" id="sutra" hidden>
-    <div class="in">
-      <div class="sh"><span class="tag">संपर्क सूत्र</span><h2 id="clTitle">समाज के महत्वपूर्ण संपर्क</h2><p>अलग-अलग शहरों और गाँवों में समाज के प्रमुख जन।</p></div>
-      <details class="acc" id="accCl"><summary><span>संपर्क सूची देखें</span><i class="cnt" id="cntCl"></i></summary>
-        <div class="cl-wrap">
-          <div class="cl-bar"><input class="cl-q" id="clQ" type="search" placeholder="🔎 नाम, शहर या नंबर खोजें" aria-label="संपर्क खोजें"></div>
-          <p class="cl-cnt" id="clCnt"></p>
-          <div class="cl-list" id="clList"></div>
-        </div>
-      </details>
     </div>
   </section>
 
@@ -1902,24 +1901,26 @@ async function loadContacts(S) {
   if (url) { try { const rs = await fetch(url, { cache: "no-store" }); if (rs.ok) return csvRows(await rs.text()); } catch (e) { console.error("contacts csv", e); } }
   try { const r = await sheet("Contacts"); return Array.isArray(r) ? r : []; } catch (e) { return []; }
 }
+/* संगठन: दो tab — "वापी — हमारी कार्यकारिणी" aur "अन्य शहर / गाँव के संपर्क" */
+$("orgTabs").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b || b.hidden) return; document.querySelectorAll("#orgTabs .chip").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); ["paneVapi", "paneAnya"].forEach(id => { $(id).hidden = id !== b.dataset.p; }); };
 function drawContacts(rows, S) {
-  const sec = $("sutra"); if (!sec) return;
+  const tabA = $("tabAnya"); if (!tabA) return;
   const keys = rows.length ? Object.keys(rows[0]) : [], kf = re => keys.find(k => re.test(String(k).trim())) || null;
   const kNo = kf(/^(no\.?|sr\.?|s\.? ?no\.?|क्रम|क्र\.?)$/i), kCity = kf(/(city|शहर|गाँव|गांव|village|place|स्थान)/i), kName = kf(/^(name|नाम)$/i) || kf(/(name|नाम)/i), kMob = kf(/(mobile|mob|phone|मोबाइल|फोन)/i), kRole = kf(/^(role|पद|designation)$/i), kShow = kf(/^(show|visible|दिखाएँ|दिखाएं)$/i);
   const v = (r, k) => k ? String(r[k] == null ? "" : r[k]).trim() : "";
   const list = rows.map((r, i) => ({ i, no: parseFloat(v(r, kNo)) || 0, city: v(r, kCity), name: v(r, kName), mob: v(r, kMob).replace(/\D/g, "").slice(-10), role: v(r, kRole), show: kShow ? !/^(false|no|0|hide|नहीं)$/i.test(v(r, kShow)) : true }))
     .filter(x => x.show && x.name && x.mob.length === 10);
   if (kNo) list.sort((a, b) => (a.no - b.no) || (a.i - b.i));
-  if (!list.length) { sec.hidden = true; return; }
+  if (!list.length) { tabA.hidden = true; return; }
   if (S.ContactsTitle) $("clTitle").textContent = S.ContactsTitle;
-  $("cntCl").textContent = list.length;   // सूची बंद रहती है; सुर्खी पर क्लिक करने से खुलती है
+  tabA.textContent = "अन्य शहर / गाँव के संपर्क (" + list.length + ")";
   const fmt = n => n.slice(0, 5) + " " + n.slice(5);
   const draw = () => {
     const t = $("clQ").value.trim().toLowerCase(), f = t ? list.filter(x => /^[\d\s+\-]+$/.test(t) ? (t.replace(/\D/g, "").length >= 3 && x.mob.indexOf(t.replace(/\D/g, "")) >= 0) : smatch_(x.name + " " + x.city + " " + x.role, t)) : list;
     $("clCnt").textContent = f.length + " संपर्क";
     $("clList").innerHTML = f.length ? f.map(x => '<div class="cl-row"><span class="cl-c" title="' + esc(x.city) + '">' + esc(x.city || "—") + '</span><span class="cl-n" title="' + esc(x.name + (x.role ? " · " + x.role : "")) + '">' + esc(x.name) + (x.role ? " <i>· " + esc(x.role) + "</i>" : "") + '</span><span class="cl-m">' + fmt(x.mob) + '</span><span class="cl-b"><a class="c" href="tel:+91' + x.mob + '" title="कॉल" aria-label="कॉल">📞</a><a class="w" href="https://wa.me/91' + x.mob + '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp">💬</a></span></div>').join("") : '<div class="cl-row" style="justify-content:center">कोई संपर्क नहीं मिला।</div>';
   };
-  $("clQ").oninput = draw; draw(); sec.hidden = false;
+  $("clQ").oninput = draw; draw(); tabA.hidden = false;
 }
 
 /* ---- Sab data load karke render ---- */
