@@ -763,6 +763,12 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .adsl-d { flex-wrap: wrap; }
 @media (max-width: 639px) { .adsl-n { display: none; } }
 @media (min-width: 640px) { .adsl { padding-inline: 44px; } .adsl-n.prev { left: 0; } .adsl-n.next { right: 0; } }
+
+/* ---- पूरी चौड़ाई: दोनों तरफ़ खाली जगह नहीं ---- */
+.in { max-width: none; }
+.gut { padding-inline: max(28px, env(safe-area-inset-left, 0px)) max(28px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 700px) { .gut { padding-inline: 16px; } }
+@media (min-width: 1024px) { .hero.gut, section.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } }
 </style>
 
 <style>
@@ -1821,6 +1827,7 @@ function drawAds(rows, S) {
 /* ---- 📌 बगल का विज्ञापन (≥1560px: content के बाहर; 1024–1559px: कोने में तैरता, ✕ से बंद; मोबाइल पर नहीं) ---- */
 function sideAd_(list, S) {
   const old = document.getElementById("sideAd"); if (old) old.remove();
+  ["--sadL", "--sadR"].forEach(v => document.documentElement.style.removeProperty(v));
   const side = String(S.AdsSide || "").trim().toUpperCase(); if (side !== "LEFT" && side !== "RIGHT" || !list.length) return;
   try { if (sessionStorage.getItem("smps_sidead_x")) return; } catch (e) {}
   const el = document.createElement("aside"); el.id = "sideAd"; el.className = "sad " + (side === "LEFT" ? "l" : "r"); el.setAttribute("aria-label", "विज्ञापन");
@@ -1828,7 +1835,8 @@ function sideAd_(list, S) {
   document.body.appendChild(el);
   /* आकार: Settings AdsSideWidth = पिक्सेल (120–360, जैसे 230) या AdsSideSize = SMALL / MEDIUM / LARGE / XL — बड़ी screen पर content से टकराए नहीं, इसलिए जगह के हिसाब से अपने-आप सीमित */
   const px = parseFloat(String(S.AdsSideWidth || "").replace(/[^\d.]/g, "")), mapW = { SMALL: 150, MEDIUM: 190, LARGE: 240, XL: 300 }, want = px > 0 ? Math.max(120, Math.min(360, px)) : (mapW[String(S.AdsSideSize || "").trim().toUpperCase()] || 190);
-  const fit = () => { const room = Math.floor((innerWidth - 1280) / 2) - 24; el.style.setProperty("--sadw", (innerWidth >= 1640 ? Math.max(120, Math.min(want, room)) : want) + "px"); };
+  const pad = side === "LEFT" ? "--sadL" : "--sadR", root = document.documentElement.style;
+  const fit = () => { el.style.setProperty("--sadw", want + "px"); root.setProperty(pad, (want + 40) + "px"); };
   fit(); window.addEventListener("resize", fit);
   let i = 0;
   const show = () => {
@@ -1837,7 +1845,7 @@ function sideAd_(list, S) {
       (x.m ? '<div class="sad-a"><a href="tel:+91' + x.m + '">📞 कॉल</a><a class="g" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "");
   };
   show();
-  el.querySelector(".sad-x").onclick = () => { el.remove(); try { sessionStorage.setItem("smps_sidead_x", "1"); } catch (e) {} };
+  el.querySelector(".sad-x").onclick = () => { el.remove(); root.removeProperty(pad); try { sessionStorage.setItem("smps_sidead_x", "1"); } catch (e) {} };
   if (list.length > 1) setInterval(() => { if (el.isConnected && !el.matches(":hover") && !document.hidden) { i++; show(); } }, 6000);
 }
 /* ---- 💰 सहयोग progress (राशि नहीं, सिर्फ़ bar + %): Settings में ShowFund = TRUE, FundPercent (सीधा %, जैसे 64) या FundTarget + FundCollected (न हों तो Boli sheet के Pledged/Paid से),
