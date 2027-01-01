@@ -472,8 +472,9 @@ footer.gut { padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px)); 
 footer .ft-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 24px; flex-wrap: wrap; }
 footer .ft-top b { font-size: 18px; margin: 0; }
 footer .ft-top .fl { margin: 0; gap: 4px 16px; }
-footer .ft-bot { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.18); margin-top: 10px; padding-top: 8px; font-size: 12.5px; }
+footer .ft-bot { display: flex; justify-content: flex-start; gap: 4px 16px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.18); margin-top: 10px; padding-top: 8px; font-size: 12.5px; }
 footer .ft-bot > div { font-size: inherit; margin: 0; }
+footer .ft-bot > .vis[hidden] { display: none; }
 @media (max-width: 700px) { footer.gut { text-align: center; } footer .ft-top, footer .ft-bot, footer .ft-top .fl { justify-content: center; } }
 /* hero buttons: har screen par ek line */
 .hero .cta { flex-wrap: nowrap; }
@@ -1043,9 +1044,9 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 <footer class="gut">
   <div class="in">
     <div class="ft-top"><div><b id="fName2">श्री मेवाड़ प्रजापत समाज-वापी</b>
-    <div id="fReg2">Reg No: A/1221</div><div id="fAddr"></div></div><div class="fl"><a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#gallery">फोटो</a><a href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a></div></div>
-    <div class="ft-bot"><div>© <span id="yr"></span> श्री मेवाड़ प्रजापत समाज-वापी। सर्वाधिकार सुरक्षित। · वेबसाइट v1.308</div>
-    <div class="vis" id="visBox" hidden title="सिर्फ़ गिनती — किसी की कोई निजी जानकारी नहीं ली जाती">👁 कुल दर्शक: <b id="visN">–</b></div></div>
+    <div id="fReg2">Reg No: A/1221</div><div id="fAddr"></div></div></div>
+    <div class="ft-bot"><div class="vis" id="visBox" hidden title="सिर्फ़ गिनती — किसी की कोई निजी जानकारी नहीं ली जाती">👁 कुल दर्शक: <b id="visN">–</b></div>
+    <div>© <span id="yr"></span> श्री मेवाड़ प्रजापत समाज-वापी। सर्वाधिकार सुरक्षित। · वेबसाइट v1.308</div></div>
   </div>
 </footer>
 
@@ -1583,6 +1584,8 @@ function drawSeva(rows, S) {
   /* Settings: SevaYears = "2025,2026" (kaun se saal dikhane hain) ya "*" (sab saal). Khaali ho to purana SevaFilter (default BOLI/2025/) */
   const yrs = String(S.SevaYears || "").split(/[\s,;|]+/).map(x => x.trim()).filter(Boolean), all = yrs.indexOf("*") >= 0;
   let pre = S.SevaFilter || "BOLI/2025/"; if (pre === "*") pre = "";
+  const add = S.SevaYearAdd === undefined || S.SevaYearAdd === "" ? 1 : (+S.SevaYearAdd || 0);   // सम्मेलन का साल = Boli ID का साल + 1
+  const label = y => y ? String(+y + add) : "";
   const by = new Map();                                          // saal -> (naam -> [seva])
   (Array.isArray(rows) ? rows : []).forEach(r => {
     const id = g(r, /^(id|boli ?id)$/i), who = g(r, /^(member|name|नाम)$/i).replace(/\s+/g, " "), seva = g(r, /^(for|seva|सेवा)$/i).replace(/\s+/g, " "), y = yrOf(id);
@@ -1602,11 +1605,11 @@ function drawSeva(rows, S) {
     const map = new Map();
     (cur === "*" ? years : [cur]).forEach(y => by.get(y).forEach((sv, who) => { if (!map.has(who)) map.set(who, []); sv.forEach(x => { if (map.get(who).indexOf(x) < 0) map.get(who).push(x); }); }));
     $("sevaN").textContent = map.size + " सहयोगी";
-    $("sevaY").textContent = cur === "*" ? years.filter(Boolean).slice().sort().join(", ") : (cur || "");
+    $("sevaY").textContent = cur === "*" ? years.filter(Boolean).map(label).sort().join(", ") : label(cur);
     $("sevaList").innerHTML = Array.from(map.entries()).map(card).join("");
     const ch = $("sevaYrs");
     if (years.length > 1) {
-      ch.innerHTML = years.concat(["*"]).map(y => '<button type="button" class="chip" data-y="' + y + '" aria-pressed="' + (y === cur) + '">' + (y === "*" ? "सभी" : (y || "अन्य")) + "</button>").join("");
+      ch.innerHTML = years.concat(["*"]).map(y => '<button type="button" class="chip" data-y="' + y + '" aria-pressed="' + (y === cur) + '">' + (y === "*" ? "सभी" : (label(y) || "अन्य")) + "</button>").join("");
       ch.hidden = false;
     } else ch.hidden = true;
   };
