@@ -467,6 +467,14 @@ footer { padding-block: 18px calc(18px + env(safe-area-inset-bottom, 0px)); } fo
   .cta{flex-wrap:nowrap;gap:6px}
   .cta .btn{flex:1 1 0;min-width:0;padding:0 6px;min-height:42px;font-size:clamp(12.5px,3.7vw,15px);white-space:nowrap;border-radius:11px}
 }
+#heroT em { display: inline; margin-left: .25em; }
+/* hero buttons: har screen par ek line */
+.hero .cta { flex-wrap: nowrap; }
+.hero .cta .btn { white-space: nowrap; }
+.ad-go { display: block; color: inherit; text-decoration: none; }
+.sad { max-height: calc(100vh - 100px); overflow-y: auto; }
+.sad-i + .sad-i { border-top: 4px solid #d4a63a; }
+.vy-c.vy-hit { outline: 3px solid #d4a63a; outline-offset: 2px; }
 /* कार्यकारिणी / सलाहकार: naam bade, dusri line naam ke theek niche */
 .pp .pl1{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
 .pp .n{font-size:19px;line-height:1.3;font-weight:800}
@@ -789,7 +797,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
   <div class="in">
     <a class="brand" href="#top" aria-label="मेवाड़ प्रजापत समाज वापी"><i></i><b>मेवाड़ प्रजापत समाज</b></a>
     <nav class="links" aria-label="मुख्य मेन्यू">
-      <a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#vyapar">व्यवसाय</a><a href="#pratibha" hidden>प्रतिभा</a><a href="#vivah" hidden>विवाह</a><a href="#gallery">फोटो</a><a href="#parichay">परिचय</a><a class="upi-go" href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a>
+      <a href="#karyakram">कार्यक्रम</a><a href="#suchna">सूचनाएँ</a><a href="#sangathan">संगठन</a><a href="#adsBand" hidden>व्यवसाय</a><a href="#pratibha" hidden>प्रतिभा</a><a href="#vivah" hidden>विवाह</a><a href="#gallery">फोटो</a><a href="#parichay">परिचय</a><a class="upi-go" href="#sahyog">सहयोग</a><a href="#sampark">संपर्क</a>
     </nav>
     <button class="tgl" id="themeBtn" type="button" aria-label="डार्क / लाइट मोड बदलें" title="डार्क / लाइट मोड">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -849,7 +857,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 
     <section class="s gut" id="adsBand" hidden>
     <div class="in">
-      <div class="sh"><span class="tag">विज्ञापन</span><h2>हमारे सहयोगी</h2><p>समाज के व्यवसायियों और शुभचिंतकों के विज्ञापन।</p></div>
+      <div class="sh"><span class="tag">विज्ञापन</span><h2>हमारे सहयोगी समाज के व्यवसायी</h2><p>समाज के व्यवसायियों और शुभचिंतकों के विज्ञापन।</p></div>
       <div class="adsl"><div class="adsl-t" id="adslT"></div><button class="adsl-n prev" id="adslP" type="button" aria-label="पिछला">‹</button><button class="adsl-n next" id="adslN" type="button" aria-label="अगला">›</button></div>
       <div class="adsl-d" id="adslD"></div>
     </div>
@@ -895,15 +903,6 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
     </div>
   </section>
 
-    <section class="s gut" id="vyapar" hidden>
-    <div class="in">
-      <div class="sh"><span class="tag">व्यवसाय</span><h2>समाज के व्यवसायी</h2><p>अपने समाज के बंधुओं के व्यवसाय और सेवाएँ, आपसी सहयोग से आगे बढ़ें।</p></div>
-      <div class="vy-bar" id="vyTools" hidden><input id="vyQ" type="search" placeholder="नाम, व्यवसाय या शहर खोजें" aria-label="खोजें"></div>
-      <div class="chips" id="vyChips"></div>
-      <div class="vy" id="vyList"></div>
-      <div class="vy-add2"><button class="btn pri" id="vyAdd2" type="button">+ अपना व्यवसाय जुड़वाएँ</button></div>
-    </div>
-  </section>
 
   <section class="s gut" id="pratibha" hidden>
     <div class="in">
@@ -1645,7 +1644,7 @@ function drawPratibha(rows, S) {
 
 /* ---- विवाह: "Vivah" sheet (ShowOnHome = TRUE aur Status "बाकी" wali rows hi dikhti hain). Server sirf surakshit columns bheje ---- */
 function vvId_(u) { const t = String(u || "").trim(); const m = t.match(/drive\.google\.com\/file\/d\/([\w-]+)/) || t.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([\w-]+)/) || t.match(/lh3\.googleusercontent\.com\/d\/([\w-]+)/); return m ? m[1] : ""; }
-function vvPhoto_(u, w) { const id = vvId_(u); return id ? "https://lh3.googleusercontent.com/d/" + id + "=w" + (w || 1000) : ""; }   // gallery jaisa hi link; folder / galat link ho to khaali (👤 dikhega)
+function vvPhoto_(u, w) { const id = vvId_(u); if (id) return "https://lh3.googleusercontent.com/d/" + id + "=w" + (w || 1000); const t = String(u || "").trim(); if (/^[\w-]{25,}$/.test(t)) return "https://lh3.googleusercontent.com/d/" + t + "=w" + (w || 1000); return /\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(t) ? t : ""; }   // gallery jaisa hi link; folder / galat link ho to khaali (👤 dikhega)
 function vvAlt_(u, w) { const id = vvId_(u); return id ? "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + (w || 1000) + "|https://drive.google.com/uc?export=view&id=" + id : ""; }
 window.vvErr_ = function (im) {   // photo na khule to agla link try karo; sab fail ho to 👤 dikhao (khaali dabba nahi)
   const a = String(im.dataset.f || "").split("|").filter(Boolean);
@@ -1667,7 +1666,7 @@ function drawVivah(rows, S) {
       return { f: /(लड़की|लडकी|कन्या|बेटी|girl|female|^f$)/i.test(gen), n: g(r, /^(name|नाम)$/i), age, ht: g(r, /^(height|कद|ऊँचाई|ऊंचाई)$/i), edu: g(r, /^(education|qualification|शिक्षा)$/i), occ: g(r, /^(occupation|job|work|profession|नौकरी|व्यवसाय|काम)$/i),
         gotra: g(r, /^(gotra|गोत्र)$/i), nat: g(r, /^(native|native ?place|village|place of origin|मूल ?निवास|गाँव|गांव|मूल ?स्थान)$/i), city: g(r, /^(city|current ?city|शहर|वर्तमान ?शहर)$/i),
         fa: g(r, /^(father|father name|पिता|पिता का नाम)$/i), m: g(r, /^(mobile|mob|phone|मोबाइल)$/i).replace(/\D/g, "").slice(-10),
-        ph: vvPhoto_(g(r, /^(photo|image|फोटो)$/i), 900), phAlt: vvAlt_(g(r, /^(photo|image|फोटो)$/i), 900), phBig: vvPhoto_(g(r, /^(photo|image|फोटो)$/i), 1400), phBigAlt: vvAlt_(g(r, /^(photo|image|फोटो)$/i), 1400), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
+        ph: vvPhoto_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 900), phAlt: vvAlt_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 900), phBig: vvPhoto_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 1400), phBigAlt: vvAlt_(g(r, /^(photo|image|pic|फोटो)( ?(link|url))?$/i), 1400), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
     }).filter(x => x.n && x.n.length < 120).reverse();   // sabse nayi entry sabse pehle
   const show = !off && (list.length > 0 || on((S && S.ShowVivah) || ""));
   sec.hidden = !show; document.querySelectorAll('a[href="#vivah"]').forEach(a => { a.hidden = !show; });
@@ -1734,26 +1733,6 @@ function vivahForm() {
     wa: v => "🙏 जय श्रीयादे माता की 🙏\nविवाह योग्य बायोडाटा सूची में जुड़वाना है:\nनाम: " + v.name + " (" + v.gender + ")\nजन्म तिथि: " + v.dob + "\nशिक्षा: " + v.education + "\nव्यवसाय/नौकरी: " + v.occupation + "\nगाँव: " + v.native + ", शहर: " + v.city + "\nपिता: " + v.father + "\nमोबाइल: " + v.mobile + "\n(फोटो और बायोडाटा इसी चैट में भेज रहा/रही हूँ)" };
 }
 /* ---- समाज के व्यवसायी: "Vyapar" sheet (ShowOnHome = TRUE wali rows hi dikhti hain) ---- */
-function drawVyapar(rows) {
-  const list = (Array.isArray(rows) ? rows : []).filter(r => String(r.ShowOnHome == null ? "" : r.ShowOnHome).trim().toUpperCase() === "TRUE")
-    .map(r => ({ n: String(r.Name || "").trim(), b: String(r.Business || "").trim(), c: String(r.Category || "").trim(), city: String(r.City || "").trim(), m: String(r.Mobile || "").replace(/\D/g, "").slice(-10), d: String(r.Details || "").trim() })).filter(x => x.n || x.b);
-  let cat = "", q = "";
-  $("vyAdd2").onclick = () => openForm(bizForm());
-  const draw = () => {
-    const cats = Array.from(new Set(list.map(x => x.c).filter(Boolean)));
-    $("vyChips").innerHTML = cats.length > 1 ? ["सभी"].concat(cats).map(c => '<button type="button" class="chip" aria-pressed="' + ((c === "सभी" && !cat) || c === cat) + '" data-c="' + esc(c === "सभी" ? "" : c) + '">' + esc(c) + "</button>").join("") : "";
-    const f = list.filter(x => (!cat || x.c === cat) && (!q || smatch_(x.n + " " + x.b + " " + x.city + " " + x.c + " " + x.d, q)));
-    $("vyList").innerHTML = f.length ? f.map(x => '<article class="vy-c"><div class="vy-top"><div class="vy-b">' + esc(x.b || x.n) + "</div>" + (x.c ? '<span class="pill">' + esc(x.c) + "</span>" : "") + "</div>" +
-      (x.b && x.n ? '<div class="vy-n">' + esc(x.n) + "</div>" : "") + (x.city ? '<div class="vy-p">' + esc(x.city) + "</div>" : "") + (x.d ? '<div class="vy-d">' + esc(x.d) + "</div>" : "") +
-      (x.m ? '<div class="vy-a"><a class="sbtn" href="tel:+91' + x.m + '">कॉल</a><a class="sbtn g" href="https://wa.me/91' + x.m + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") + "</article>").join("")
-      : '<p class="vy-e">' + (list.length ? "कोई परिणाम नहीं मिला।" : "अभी कोई व्यवसाय सूचीबद्ध नहीं है। पहले आप अपना व्यवसाय जुड़वाएँ!") + "</p>";
-    $("vyTools").hidden = !list.length;
-  };
-  $("vyChips").onclick = e => { const b = e.target.closest("button[data-c]"); if (b) { cat = b.dataset.c; draw(); } };
-  $("vyQ").oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
-  draw();
-}
-
 /* ---- हमारा सफर: "Safar" sheet se (When | Details | ShowOnHome). Sheet na ho to HTML mein likha default dikhta hai ---- */
 function drawJourney(rows) {
   const ol = document.querySelector(".mile"); if (!ol) return;
@@ -1839,14 +1818,21 @@ function sideAd_(list, S) {
   const fit = () => { el.style.setProperty("--sadw", want + "px"); root.setProperty(pad, (want + 40) + "px"); };
   fit(); window.addEventListener("resize", fit);
   let i = 0;
-  const show = () => {
-    const x = list[i % list.length], title = x.b || x.n, wa = x.m ? "https://wa.me/91" + x.m : "";
-    $("sadB").innerHTML = (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(title) + '" loading="lazy">' : '<div class="sad-t"><b>' + esc(title) + "</b>" + (x.city ? "<span>📍 " + esc(x.city) + "</span>" : "") + "</span></div>") +
-      (x.m ? '<div class="sad-a"><a href="tel:+91' + x.m + '">📞 कॉल</a><a class="g" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "");
+  const cnt = () => {
+    const fix = parseInt(S.AdsSideCount, 10);
+    const n = fix > 0 ? fix : Math.floor((window.innerHeight - 160) / (want * 0.67 + 48));
+    return Math.max(1, Math.min(n, 5, list.length));
   };
+  const one = x => {
+    const title = x.b || x.n, wa = x.m ? "https://wa.me/91" + x.m : "";
+    return '<div class="sad-i"><a class="ad-go" href="#adsBand">' + (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(title) + '" loading="lazy">' : '<div class="sad-t"><b>' + esc(title) + "</b>" + (x.city ? "<span>📍 " + esc(x.city) + "</span>" : "") + "</div>") + "</a>" +
+      (x.m ? '<div class="sad-a"><a href="tel:+91' + x.m + '">📞 कॉल</a><a class="g" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") + "</div>";
+  };
+  const show = () => { $("sadB").innerHTML = Array.from({ length: cnt() }, (_, k) => one(list[(i + k) % list.length])).join(""); };
+  window.addEventListener("resize", () => { if (el.isConnected) show(); });
   show();
   el.querySelector(".sad-x").onclick = () => { el.remove(); root.removeProperty(pad); try { sessionStorage.setItem("smps_sidead_x", "1"); } catch (e) {} };
-  if (list.length > 1) setInterval(() => { if (el.isConnected && !el.matches(":hover") && !document.hidden) { i++; show(); } }, 6000);
+  setInterval(() => { if (el.isConnected && list.length > cnt() && !el.matches(":hover") && !document.hidden) { i += cnt(); show(); } }, 6000);
 }
 /* ---- 💰 सहयोग progress (राशि नहीं, सिर्फ़ bar + %): Settings में ShowFund = TRUE, FundPercent (सीधा %, जैसे 64) या FundTarget + FundCollected (न हों तो Boli sheet के Pledged/Paid से),
         FundTitle, FundNote, FundYear. राशि भी दिखानी हो तो FundShowAmount = TRUE ---- */
@@ -1969,10 +1955,7 @@ async function load() {
   try { drawFund(S, boliSheet); } catch (e) { console.error("drawFund", e); }
   try { loadContacts(S).then(r => drawContacts(r, S)).catch(e => console.error("contacts", e)); } catch (e) { console.error("contacts", e); }
   /* समाज के व्यवसायी: Settings ShowVyapar = TRUE tabhi section + menu link dikhega */
-  const vyOn = on(S.ShowVyapar);
-  $("vyapar").hidden = !vyOn;
-  document.querySelectorAll('a[href="#vyapar"]').forEach(a => { a.hidden = !vyOn; });
-  if (vyOn) drawVyapar(vyaparSheet);
+  document.querySelectorAll('a[href="#adsBand"]').forEach(x => { x.hidden = $("adsBand").hidden; });
   /* प्रतिभा सम्मान: sirf anumati (ShowOnHome = TRUE) wali rows; Settings ShowPratibha = FALSE ho to poora section band */
   try { drawPratibha(pratibhaSheet, S); } catch (e) { console.error("drawPratibha", e); }
   try { drawVivah(vivahSheet, S); } catch (e) { console.error("drawVivah", e); }
@@ -2241,6 +2224,25 @@ function visDraw() {
   addEventListener("popstate", function(){ if (ignore > 0) { ignore--; return; } var el = stack.pop(); if (el) closeEl(el); });
   function start(){ new MutationObserver(function(){ if (!raf) raf = requestAnimationFrame(sync); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden"] }); }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+})();
+</script>
+<script>
+(function () {
+  const els = [["heroT", 18], ["heroTag", 12.5]].map(a => [document.getElementById(a[0]), a[1]]);
+  function fit() {
+    els.forEach(([el, min]) => {
+      if (!el) return;
+      el.style.fontSize = ""; el.style.whiteSpace = "nowrap"; el.style.maxWidth = "none";
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      if (el.scrollWidth <= el.clientWidth) return;
+      const px = Math.floor(base * el.clientWidth / el.scrollWidth * 10) / 10;
+      if (px >= min) el.style.fontSize = px + "px"; else el.style.whiteSpace = "";
+    });
+  }
+  fit();
+  addEventListener("resize", fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  els.forEach(([el]) => { if (el) new MutationObserver(fit).observe(el, { childList: true }); });
 })();
 </script>
 </body>
