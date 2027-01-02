@@ -1171,7 +1171,16 @@ function pubBundle() {
     if (!j) { if (!cached) showFailBar(); return; }
     const str = JSON.stringify(j);
     try { localStorage.setItem(PUB_KEY, str); } catch (e) {}
-    if (cachedStr && str !== cachedStr) showUpdateBar();
+    if (cachedStr && str !== cachedStr) {
+      // abhi-abhi page khula hai aur padhna shuru nahi kiya: khud taaza kar do (1 minute mein ek hi baar); warna bar dikhao
+      let auto = false;
+      try {
+        if (performance.now() < 12000 && window.scrollY < 150 && !location.hash && localStorage.getItem(PUB_KEY) === str && Date.now() - (+sessionStorage.getItem("smps_auto") || 0) > 60000) {
+          sessionStorage.setItem("smps_auto", String(Date.now())); auto = true;
+        }
+      } catch (e) {}
+      if (auto) location.reload(); else showUpdateBar();
+    }
   });
   _pub = domReady.then(() => (cached && cached.sheets) ? cached : fresh);   // pichhli baar ka data turant dikhao, peeche se naya laao
   return _pub;
