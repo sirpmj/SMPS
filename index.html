@@ -785,6 +785,37 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .gut { padding-inline: max(28px, env(safe-area-inset-left, 0px)) max(28px, env(safe-area-inset-right, 0px)); }
 @media (max-width: 700px) { .gut { padding-inline: 16px; } }
 @media (min-width: 1024px) { .hero.gut, section.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } }
+/* ---- ek hi seedh: header, content, footer ---- */
+header.nav .in, .hero.gut .in, section.gut .in, footer.gut .in { max-width: 1240px; margin-inline: auto; }
+@media (min-width: 1024px) {
+  header.nav.gut { padding-left: 28px; padding-right: 28px; }
+  footer.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); }
+}
+@media (min-width: 1400px) { header.nav.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } header.nav .nav a { padding-inline: 10px; } }
+/* ---- click karne wale hisse saaf dikhein ---- */
+/* सेवा aur संगठन: ek jaisa golden box, dabane par khule */
+#sevaHead, #orgHead { cursor: pointer; max-width: none !important; border: 2px solid #d4a63a; border-radius: 14px; padding: 14px 16px; }
+#sevaHead:hover, #orgHead:hover { box-shadow: 0 4px 16px rgba(212,166,58,.35); }
+#sevaHead::after, #orgHead::after { content: "👆 नाम देखने के लिए यहाँ दबाएँ"; display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 999px; background: #f2a51a; color: #14213d; font-weight: 800; font-size: 15px; }
+#sevaHead[aria-expanded="true"]::after, #orgHead[aria-expanded="true"]::after { content: "▲ बंद करें"; }
+#orgHead[aria-expanded="false"] ~ * { display: none !important; }
+/* संगठन tabs: do barabar button; ek hi ho to chhupa do */
+#accOff[hidden], #accAdv[hidden] { display: none; }
+#orgTabs { display: flex; flex-wrap: nowrap; gap: 6px; max-width: 620px; padding: 5px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+#orgTabs .chip { flex: 1; min-width: 0; white-space: normal; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 8px; font-size: 15px; font-weight: 800; line-height: 1.3; }
+#orgTabs .chip[aria-pressed="false"] { text-decoration: underline; text-underline-offset: 4px; }
+/* har section aur card ke beech ek jaisa space */
+.sad img { aspect-ratio: auto !important; height: auto !important; max-height: calc((100vh - 130px) / var(--n, 1) - 48px) !important; object-fit: contain !important; }
+.sad .sad-t { min-height: 0; }
+@media (min-width: 1640px) { .sad { top: 76px; max-height: calc(100vh - 88px); } }
+section.s, section.s.gut { padding-block: 22px !important; margin-block: 0 !important; }
+.sh { margin-bottom: 12px !important; }
+section.s > .in > :last-child { margin-bottom: 0 !important; }
+details.acc { margin: 0 0 12px !important; }
+@media (max-width: 700px) { section.s, section.s.gut { padding-block: 18px !important; } }
+#accOff > summary, #accAdv > summary { pointer-events: none; }
+#accOff > summary::after, #accAdv > summary::after { display: none; }
+#orgTabs:not(:has(#tabAnya:not([hidden]))) { display: none; }
 </style>
 
 <style>
@@ -1434,7 +1465,6 @@ function drawContact(S) {
   if (S.Address) out.push(row("पता", S.Address, '<a class="sbtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.Address) + '" target="_blank" rel="noopener">नक्शा</a>', " addr"));
   if (S.Contact) out.push(row("फोन", S.Contact, '<a class="sbtn" href="tel:' + tel(S.Contact) + '">कॉल</a><a class="sbtn g" href="' + wa(S.Contact) + '" target="_blank" rel="noopener">WhatsApp</a>'));
   if (S.Email) out.push(row("ईमेल", S.Email, '<a class="sbtn" href="mailto:' + esc(S.Email) + '">भेजें</a>'));
-  out.push(row("YouTube", "@ShreeMewadPrajapatSamaj-Vapi", '<a class="sbtn" href="https://www.youtube.com/@ShreeMewadPrajapatSamaj-Vapi" target="_blank" rel="noopener">देखें</a>'));
   out.push(row("पोर्टल", "सदस्य लॉगिन और भुगतान", '<a class="sbtn g" href="' + PORTAL + '">खोलें</a>'));
   $("contact").innerHTML = out.join("");
   $("fAddr").textContent = S.Address || "";
@@ -1840,7 +1870,7 @@ function sideAd_(list, S) {
     return '<div class="sad-i"><a class="ad-go" href="#adsBand">' + (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(title) + '" loading="lazy">' : '<div class="sad-t"><b>' + esc(title) + "</b>" + (x.city ? "<span>📍 " + esc(x.city) + "</span>" : "") + "</div>") + "</a>" +
       (x.m ? '<div class="sad-a"><a href="tel:+91' + x.m + '">📞 कॉल</a><a class="g" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") + "</div>";
   };
-  const show = () => { $("sadB").innerHTML = Array.from({ length: cnt() }, (_, k) => one(list[(i + k) % list.length])).join(""); };
+  const show = () => { el.style.setProperty("--n", cnt()); $("sadB").innerHTML = Array.from({ length: cnt() }, (_, k) => one(list[(i + k) % list.length])).join(""); };
   window.addEventListener("resize", () => { if (el.isConnected) show(); });
   show();
   el.querySelector(".sad-x").onclick = () => { el.remove(); root.removeProperty(pad); try { sessionStorage.setItem("smps_sidead_x", "1"); } catch (e) {} };
@@ -1930,6 +1960,7 @@ async function loadContacts(S) {
 }
 /* संगठन: दो tab — "वापी — हमारी कार्यकारिणी" aur "अन्य शहर / गाँव के संपर्क" */
 $("orgTabs").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b || b.hidden) return; document.querySelectorAll("#orgTabs .chip").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); ["paneVapi", "paneAnya"].forEach(id => { $(id).hidden = id !== b.dataset.p; }); };
+$("accOff").open = $("accAdv").open = true;
 function drawContacts(rows, S) {
   const tabA = $("tabAnya"); if (!tabA) return;
   const keys = rows.length ? Object.keys(rows[0]) : [], kf = re => keys.find(k => re.test(String(k).trim())) || null;
@@ -2255,6 +2286,15 @@ function visDraw() {
   addEventListener("resize", fit);
   if (document.fonts) document.fonts.ready.then(fit);
   els.forEach(([el]) => { if (el) new MutationObserver(fit).observe(el, { childList: true }); });
+})();
+</script>
+<script>
+(function () {
+  const h = document.querySelector("#sangathan .sh"); if (!h) return;
+  h.id = "orgHead"; h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", "false");
+  const t = () => h.setAttribute("aria-expanded", h.getAttribute("aria-expanded") === "true" ? "false" : "true");
+  h.addEventListener("click", t);
+  h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
 })();
 </script>
 </body>
