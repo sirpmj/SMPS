@@ -785,6 +785,66 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
 .gut { padding-inline: max(28px, env(safe-area-inset-left, 0px)) max(28px, env(safe-area-inset-right, 0px)); }
 @media (max-width: 700px) { .gut { padding-inline: 16px; } }
 @media (min-width: 1024px) { .hero.gut, section.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } }
+/* ---- ek hi seedh: header, content, footer ---- */
+header.nav .in, .hero.gut .in, section.gut .in, footer.gut .in { max-width: 1240px; margin-inline: auto; }
+@media (min-width: 1024px) {
+  header.nav.gut { padding-left: 28px; padding-right: 28px; }
+  footer.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); }
+}
+@media (min-width: 1400px) { header.nav.gut { padding-left: max(28px, var(--sadL, 0px)); padding-right: max(28px, var(--sadR, 0px)); } header.nav .nav a { padding-inline: 10px; } }
+/* ---- click karne wale hisse saaf dikhein ---- */
+/* सेवा aur संगठन: ek jaisa golden box, dabane par khule */
+#sevaHead, #orgHead { cursor: pointer; max-width: none !important; border: 2px solid #d4a63a; border-radius: 14px; padding: 14px 16px; }
+#sevaHead:hover, #orgHead:hover { box-shadow: 0 4px 16px rgba(212,166,58,.35); }
+#sevaHead::after, #orgHead::after { content: "👆 नाम देखने के लिए यहाँ दबाएँ"; display: inline-block; margin-top: 8px; padding: 8px 18px; border-radius: 999px; background: #f2a51a; color: #14213d; font-weight: 800; font-size: 15px; }
+#sevaHead[aria-expanded="true"]::after, #orgHead[aria-expanded="true"]::after { content: "▲ बंद करें"; }
+#orgHead[aria-expanded="false"] ~ * { display: none !important; }
+/* संगठन tabs: do barabar button; ek hi ho to chhupa do */
+#accOff[hidden], #accAdv[hidden] { display: none; }
+#orgTabs { display: flex; flex-wrap: nowrap; gap: 6px; max-width: 620px; padding: 5px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+#orgTabs .chip { flex: 1; min-width: 0; white-space: normal; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 8px; font-size: 15px; font-weight: 800; line-height: 1.3; }
+#orgTabs .chip[aria-pressed="false"] { text-decoration: underline; text-underline-offset: 4px; }
+/* har section aur card ke beech ek jaisa space */
+.sad img { aspect-ratio: auto !important; height: auto !important; max-height: calc((100vh - 130px) / var(--n, 1) - 48px) !important; object-fit: contain !important; }
+.sad .sad-t { min-height: 0; }
+@media (min-width: 1640px) { .sad { top: 76px; max-height: calc(100vh - 88px); } }
+section.s, section.s.gut { padding-block: 22px !important; margin-block: 0 !important; }
+.sh { margin-bottom: 12px !important; }
+section.s > .in > :last-child { margin-bottom: 0 !important; }
+details.acc { margin: 0 0 12px !important; }
+@media (max-width: 700px) { section.s, section.s.gut { padding-block: 18px !important; } }
+#accOff > summary, #accAdv > summary { pointer-events: none; }
+#accOff > summary::after, #accAdv > summary::after { display: none; }
+#orgTabs:not(:has(#tabAnya:not([hidden]))) { display: none; }
+/* review sudhar */
+.skel { height: 74px; border-radius: 14px; background: linear-gradient(90deg, var(--line) 25%, var(--surface) 50%, var(--line) 75%); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+.hx { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+.hx [hidden] { display: none; }
+#tabbar a[data-s="parichay"], #tabbar a[data-s="sampark"] { display: none; }
+.tabbar button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 10px; background: none; color: var(--mut); font: 700 10.5px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.tabbar button[aria-expanded="true"] { color: var(--brand); background: var(--tint); }
+.tabbar button svg { width: 21px; height: 21px; }
+.tabbar a, .tabbar button { min-height: 48px; justify-content: center; }
+#moreBox { position: fixed; right: 8px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); z-index: 56; min-width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#moreBox a { display: block; padding: 13px 16px; border-radius: 10px; text-decoration: none; color: inherit; font-weight: 700; font-size: 16px; }
+#moreBox a + a { border-top: 1px solid var(--line); }
+#moreBox[hidden], #moreBox a[hidden] { display: none; }
+@media (min-width: 1024px) { #moreBox { display: none; } }
+#stMore { display: none; }
+@media (max-width: 700px) {
+  #storyBody:not(.open) { max-height: 190px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+  #stMore { display: block; margin: 8px auto 0; }
+}
+#sammelan[hidden] { display: none; }
+.sm-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.sm-v { width: 100%; max-width: 360px; aspect-ratio: 478 / 850; border-radius: 14px; background: #0b2a66; justify-self: center; }
+.sm-t { list-style: none; margin: 10px 0; padding: 0; }
+.sm-t li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sm-grid p { margin: 8px 0; }
+.sm-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 700px) { .sm-grid { grid-template-columns: minmax(0, 1fr); } .sm-t li { grid-template-columns: 124px minmax(0, 1fr); font-size: 14.5px; } }
 </style>
 
 <style>
@@ -833,6 +893,21 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
         <div class="hc-lab">अगली बैठक</div>
         <div id="hcList"></div>
       </aside>
+    </div>
+  </section>
+  <section class="s gut" id="sammelan">
+    <div class="in">
+      <div class="sh"><span class="tag">रविवार, 10 जनवरी 2027</span><h2>तृतीय स्नेह सम्मेलन</h2><p>सुबह 8:00 बजे से शाम 4:00 बजे तक · सपरिवार पधारें।</p></div>
+      <div class="sm-grid">
+        <video class="sm-v" controls playsinline preload="none" poster="sammelan.jpg" src="sammelan.mp4" aria-label="सम्मेलन निमंत्रण video"></video>
+        <div class="card">
+          <h3>कार्यक्रम विवरण</h3>
+          <ul class="sm-t"><li><b>8:00 AM</b><span>दीप प्रज्वलन एवं आरती</span></li><li><b>8:00 – 11:00 AM</b><span>नाश्ता</span></li><li><b>11:00 AM</b><span>अतिथि स्वागत</span></li><li><b>11:30 AM</b><span>भजन एवं बोलियाँ</span></li><li><b>1:30 PM से</b><span>भोजन प्रसादी</span></li><li><b>11:00 AM – 4:00 PM</b><span>सांस्कृतिक कार्यक्रम</span></li></ul>
+          <p><b>विशेष निवेदन:</b> जिन समाजबंधुओं ने जिस सेवा (जैसे आरती, अतिथि स्वागत, तिलक) की बोली ली है, वे उस समय अवश्य उपस्थित रहें।</p>
+          <p><b>स्थान:</b> अनाविल भवन (आर.एस.), एनएच-8 टोल नाके के पास, ओरवाड़, उदवाडा</p>
+          <div class="sm-b"><a class="btn pri" href="tel:+919824150420">📞 98241 50420</a><a class="btn pri" href="https://maps.app.goo.gl/61Xg8H6qgAHUYNC97" target="_blank" rel="noopener">📍 नक्शा</a></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -972,7 +1047,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
           <li><b>कई वर्षों की मेहनत, 1 वर्ष का प्रयास</b><span>समाज को संगठित करने, परिवारों से संपर्क करने और व्यक्तिगत मुलाकात का सिलसिला।</span></li>
           <li><b>दिसंबर 2024</b><span>प्रथम स्नेह सम्मेलन का सफल आयोजन।</span></li>
           <li><b>जनवरी 2026</b><span>द्वितीय स्नेह सम्मेलन का आयोजन।</span></li>
-          <li class="now"><b>10 जनवरी 2027</b><span>तृतीय स्नेह सम्मेलन — अनाविल भवन (आर.एस.), ओरवाड़, उदवाडा।</span></li>
+          <li class="now"><b>10 जनवरी 2027</b><span>तृतीय स्नेह सम्मेलन — अनाविल भवन (आर.एस.), ओरवाड़, उडवाड़ा।</span></li>
         </ol>
         <article class="story-body" id="storyBody">
           <p class="jy">🙏 जय श्रीयादे माता की! 🙏</p>
@@ -1012,6 +1087,7 @@ footer .vis b { display: inline; font: inherit; font-weight: 700; font-variant-n
     <div class="in">
       <div class="sh"><span class="tag">संपर्क</span><h2>हमसे जुड़ें</h2><p>सदस्यता, सूचना या सहयोग के लिए संपर्क करें।</p></div>
       <div class="card ctl" id="contact"></div>
+      <a class="btn" href="https://www.youtube.com/@ShreeMewadPrajapatSamaj-Vapi" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;margin-top:12px;background:#c4001a;color:#fff;border:0;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="4" fill="#fff"/><path d="M10 9l6 3-6 3z" fill="#c4001a"/></svg>हमारा YouTube चैनल</a>
     </div>
   </section>
 </main>
@@ -1140,7 +1216,16 @@ function pubBundle() {
     if (!j) { if (!cached) showFailBar(); return; }
     const str = JSON.stringify(j);
     try { localStorage.setItem(PUB_KEY, str); } catch (e) {}
-    if (cachedStr && str !== cachedStr) showUpdateBar();
+    if (cachedStr && str !== cachedStr) {
+      // abhi-abhi page khula hai aur padhna shuru nahi kiya: khud taaza kar do (1 minute mein ek hi baar); warna bar dikhao
+      let auto = false;
+      try {
+        if (performance.now() < 12000 && window.scrollY < 150 && !location.hash && localStorage.getItem(PUB_KEY) === str && Date.now() - (+sessionStorage.getItem("smps_auto") || 0) > 60000) {
+          sessionStorage.setItem("smps_auto", String(Date.now())); auto = true;
+        }
+      } catch (e) {}
+      if (auto) location.reload(); else showUpdateBar();
+    }
   });
   _pub = domReady.then(() => (cached && cached.sheets) ? cached : fresh);   // pichhli baar ka data turant dikhao, peeche se naya laao
   return _pub;
@@ -1434,7 +1519,6 @@ function drawContact(S) {
   if (S.Address) out.push(row("पता", S.Address, '<a class="sbtn" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(S.Address) + '" target="_blank" rel="noopener">नक्शा</a>', " addr"));
   if (S.Contact) out.push(row("फोन", S.Contact, '<a class="sbtn" href="tel:' + tel(S.Contact) + '">कॉल</a><a class="sbtn g" href="' + wa(S.Contact) + '" target="_blank" rel="noopener">WhatsApp</a>'));
   if (S.Email) out.push(row("ईमेल", S.Email, '<a class="sbtn" href="mailto:' + esc(S.Email) + '">भेजें</a>'));
-  out.push(row("YouTube", "@ShreeMewadPrajapatSamaj-Vapi", '<a class="sbtn" href="https://www.youtube.com/@ShreeMewadPrajapatSamaj-Vapi" target="_blank" rel="noopener">देखें</a>'));
   out.push(row("पोर्टल", "सदस्य लॉगिन और भुगतान", '<a class="sbtn g" href="' + PORTAL + '">खोलें</a>'));
   $("contact").innerHTML = out.join("");
   $("fAddr").textContent = S.Address || "";
@@ -1468,7 +1552,7 @@ let EV = null, SET = {};
 function evData(S) {
   const d = (S.EventDate && (parseDate(S.EventDate) || findDate(S.EventDate))) || new Date(2027, 0, 10);
   return { name: S.EventName || "तृतीय स्नेह सम्मेलन", date: d, time: S.EventTime || "सुबह 8:00 से शाम 4:00 बजे तक",
-    venue: S.EventVenue || "अनाविल भवन (आर.एस.), एनएच-8 टोल नाके के पास, ओरवाड़, उदवाडा",
+    venue: S.EventVenue || "अनाविल भवन (आर.एस.), एनएच-8 टोल नाके के पास, ओरवाड़, उडवाड़ा",
     map: S.EventMap || "https://maps.app.goo.gl/61Xg8H6qgAHUYNC97" };
 }
 function evDateStr() { return DAY[EV.date.getDay()] + ", " + EV.date.getDate() + " " + MON[EV.date.getMonth()] + " " + EV.date.getFullYear(); }
@@ -1674,7 +1758,7 @@ function drawVivah(rows, S) {
       let age = g(r, /^(age|उम्र|आयु)$/i);
       if (d) { let a = t0.getFullYear() - d.getFullYear(); if (t0.getMonth() < d.getMonth() || (t0.getMonth() === d.getMonth() && t0.getDate() < d.getDate())) a--; if (a > 0 && a < 80) age = String(a); }
       const gen = g(r, /^(gender|sex|लिंग)$/i);
-      return { f: /(लड़की|लडकी|कन्या|बेटी|girl|female|^f$)/i.test(gen), n: g(r, /^(name|नाम)$/i), age, ht: g(r, /^(height|कद|ऊँचाई|ऊंचाई)$/i), edu: g(r, /^(education|qualification|शिक्षा)$/i), occ: g(r, /^(occupation|job|work|profession|नौकरी|व्यवसाय|काम)$/i),
+      return { id: g(r, /^id$/i), f: /(लड़की|लडकी|कन्या|बेटी|girl|female|^f$)/i.test(gen), n: g(r, /^(name|नाम)$/i), age, ht: g(r, /^(height|कद|ऊँचाई|ऊंचाई)$/i), edu: g(r, /^(education|qualification|शिक्षा)$/i), occ: g(r, /^(occupation|job|work|profession|नौकरी|व्यवसाय|काम)$/i),
         gotra: g(r, /^(gotra|गोत्र)$/i), nat: g(r, /^(native|native ?place|village|place of origin|मूल ?निवास|गाँव|गांव|मूल ?स्थान)$/i), city: g(r, /^(city|current ?city|शहर|वर्तमान ?शहर)$/i),
         fa: g(r, /^(father|father name|पिता|पिता का नाम)$/i), m: g(r, /^(mobile|mob|phone|मोबाइल)$/i).replace(/\D/g, "").slice(-10),
         ph: vvPhoto_(pic(r), 900), phAlt: vvAlt_(pic(r), 900), phBig: vvPhoto_(pic(r), 1400), phBigAlt: vvAlt_(pic(r), 1400), bio: g(r, /^(biodata|bio ?data|बायोडाटा)$/i), d: g(r, /^(details|about|family|परिवार|विवरण)$/i), dob: d ? dob : "" };
@@ -1697,7 +1781,7 @@ function drawVivah(rows, S) {
       '<dl class="vv-t">' + row("उम्र", x.age ? x.age + " वर्ष" : "") + row("जन्म तिथि", x.dob) + row("कद", x.ht) + row("शिक्षा", x.edu) + row("व्यवसाय / नौकरी", x.occ) + row("गोत्र", x.gotra) + row("मूल निवास", x.nat) + row("वर्तमान शहर", x.city) + row("पिता", x.fa) + row("परिवार / अन्य", x.d) + "</dl>" +
       (bioImg ? '<img class="vv-big" src="' + esc(bioImg) + '" data-f="' + esc(bioAlt) + '" alt="बायोडाटा" loading="lazy" referrerpolicy="no-referrer" onerror="vvErr_(this)">' : "") +
       (x.bio && /^https?:\/\//i.test(x.bio) ? '<a class="btn sec" href="' + esc(x.bio) + '" target="_blank" rel="noopener">पूरा बायोडाटा खोलें</a>' : "") +
-      (x.m ? '<div class="fd-b" id="vvCt"><button class="btn pri" id="vvRev" type="button">📞 संपर्क दिखाएँ</button></div>' : "") +
+      (x.m ? '<div class="fd-b" id="vvCt"><button class="btn pri" id="vvRev" type="button">📞 संपर्क दिखाएँ</button></div>' : '<div class="fd-b"><a class="btn pri" target="_blank" rel="noopener" href="' + waLink("🙏 जय श्रीयादे माता की 🙏\nइस बायोडाटा के परिवार से संपर्क करना है:\nनाम: " + x.n + (x.id ? "\nID: " + x.id : "") + (x.city ? "\nशहर: " + x.city : "")) + '">💬 कार्यकारिणी से संपर्क करें</a></div>') +
       '<p class="vv-note">यह जानकारी परिवार की सहमति से दिखाई गई है। रिश्ते की बात सीधे परिवार से करें; समाज केवल परिचय का माध्यम है।</p>' +
       '<p class="vv-note"><a class="vv-rm" href="' + waLink("🙏 जय श्रीयादे माता की 🙏\nवेबसाइट से इस बायोडाटा को हटवाना है:\nनाम: " + x.n + (x.dob ? "\nजन्म तिथि: " + x.dob : "") + (x.city ? "\nशहर: " + x.city : "")) + '" target="_blank" rel="noopener">इस बायोडाटा को हटवाना है? (रिश्ता तय हो गया / नहीं दिखाना)</a></p></div>';
     const rv = $("vvRev");
@@ -1840,7 +1924,7 @@ function sideAd_(list, S) {
     return '<div class="sad-i"><a class="ad-go" href="#adsBand">' + (x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(title) + '" loading="lazy">' : '<div class="sad-t"><b>' + esc(title) + "</b>" + (x.city ? "<span>📍 " + esc(x.city) + "</span>" : "") + "</div>") + "</a>" +
       (x.m ? '<div class="sad-a"><a href="tel:+91' + x.m + '">📞 कॉल</a><a class="g" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' : "") + "</div>";
   };
-  const show = () => { $("sadB").innerHTML = Array.from({ length: cnt() }, (_, k) => one(list[(i + k) % list.length])).join(""); };
+  const show = () => { el.style.setProperty("--n", cnt()); $("sadB").innerHTML = Array.from({ length: cnt() }, (_, k) => one(list[(i + k) % list.length])).join(""); };
   window.addEventListener("resize", () => { if (el.isConnected) show(); });
   show();
   el.querySelector(".sad-x").onclick = () => { el.remove(); root.removeProperty(pad); try { sessionStorage.setItem("smps_sidead_x", "1"); } catch (e) {} };
@@ -1930,6 +2014,7 @@ async function loadContacts(S) {
 }
 /* संगठन: दो tab — "वापी — हमारी कार्यकारिणी" aur "अन्य शहर / गाँव के संपर्क" */
 $("orgTabs").onclick = e => { const b = e.target.closest("button[data-p]"); if (!b || b.hidden) return; document.querySelectorAll("#orgTabs .chip").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); ["paneVapi", "paneAnya"].forEach(id => { $(id).hidden = id !== b.dataset.p; }); };
+$("accOff").open = $("accAdv").open = true;
 function drawContacts(rows, S) {
   const tabA = $("tabAnya"); if (!tabA) return;
   const keys = rows.length ? Object.keys(rows[0]) : [], kf = re => keys.find(k => re.test(String(k).trim())) || null;
@@ -1958,6 +2043,7 @@ async function load() {
   const t0 = today0(), S = {};
   (set || []).forEach(r => { if (r.Key) S[String(r.Key).trim()] = String(r.Value || "").trim(); });
   drawContact(S);
+  if (S.EventMap && $("hxMap")) $("hxMap").href = S.EventMap;
   applyContent(S);
   drawEvent(S);
   drawPoster(S);
@@ -2075,9 +2161,9 @@ async function load() {
 }
 
 /* shuru ki halat + data */
-drawMeetings([], []); $("mts").innerHTML = EMPTY("लोड हो रहा है…"); $("hcList").innerHTML = '<div class="hc-it"><div class="hc-m">लोड हो रहा है…</div></div>';
-$("news").innerHTML = EMPTY("लोड हो रहा है…");
-$("offList").innerHTML = EMPTY("लोड हो रहा है…"); $("advList").innerHTML = ""; $("gal").innerHTML = EMPTY("लोड हो रहा है…");
+drawMeetings([], []); $("mts").innerHTML = '<div class="skel" role="status" aria-label="लोड हो रहा है"></div>'; $("hcList").innerHTML = '<div class="hc-it"><div class="hc-m">लोड हो रहा है…</div></div>';
+$("news").innerHTML = '<div class="skel" role="status" aria-label="लोड हो रहा है"></div>';
+$("offList").innerHTML = '<div class="skel" role="status" aria-label="लोड हो रहा है"></div>'; $("advList").innerHTML = ""; $("gal").innerHTML = '<div class="skel" role="status" aria-label="लोड हो रहा है"></div>';
 drawStats([]); drawContact({}); $("galMore").hidden = true;
 load().catch(e => console.error("load:", e));
 
@@ -2256,6 +2342,54 @@ function visDraw() {
   if (document.fonts) document.fonts.ready.then(fit);
   els.forEach(([el]) => { if (el) new MutationObserver(fit).observe(el, { childList: true }); });
 })();
+</script>
+<script>
+(function () {
+  const h = document.querySelector("#sangathan .sh"); if (!h) return;
+  h.id = "orgHead"; h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", "false");
+  const t = () => h.setAttribute("aria-expanded", h.getAttribute("aria-expanded") === "true" ? "false" : "true");
+  h.addEventListener("click", t);
+  h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
+})();
+</script>
+<script>
+(function () {
+  const sb = document.getElementById("storyBody");
+  if (sb) {
+    const m = document.createElement("button"); m.id = "stMore"; m.type = "button"; m.className = "btn pri"; m.textContent = "और पढ़ें";
+    m.onclick = () => { const o = sb.classList.toggle("open"); m.textContent = o ? "कम दिखाएँ" : "और पढ़ें"; };
+    sb.after(m);
+  }
+  const box = document.querySelector(".hero .in > :nth-child(2)"), rs = document.getElementById("evRsvp");
+  if (!box) return;
+  const d = document.createElement("div"); d.className = "hx";
+  d.innerHTML = '<button class="btn pri" id="hxRsvp" type="button" hidden>✋ आने की सूचना दें</button><a class="btn" id="hxMap" href="https://maps.app.goo.gl/61Xg8H6qgAHUYNC97" target="_blank" rel="noopener" style="background:#fff;color:#14213d">📍 स्थान का नक्शा</a>';
+  box.appendChild(d);
+  const b = d.querySelector("#hxRsvp");
+  if (rs) { const sync = () => { b.hidden = rs.hidden; }; new MutationObserver(sync).observe(rs, { attributes: true, attributeFilter: ["hidden"] }); sync(); b.onclick = () => rs.click(); }
+})();
+</script>
+<script>
+(function () {
+  const bar = document.getElementById("tabbar"); if (!bar) return;
+  const btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>और</span>';
+  const box = document.createElement("div"); box.id = "moreBox"; box.hidden = true;
+  bar.appendChild(btn); document.body.appendChild(box);
+  const set = open => { box.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+  btn.onclick = e => {
+    e.stopPropagation(); if (!box.hidden) return set(false);
+    const items = [["vivah", "💍 विवाह"], ["adsBand", "💼 व्यवसाय"], ["parichay", "ℹ️ परिचय"], ["sampark", "📞 संपर्क"]];
+    box.innerHTML = items.filter(([id]) => { const s = document.getElementById(id); return s && !s.hidden; }).map(([id, t]) => '<a href="#' + id + '">' + t + "</a>").join("");
+    set(true);
+  };
+  document.addEventListener("click", () => set(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+})();
+</script>
+<script>
+/* सम्मेलन ke agle din se ye section apne-aap chhup jayega */
+if (Date.now() >= new Date("2027-01-11T00:00:00+05:30").getTime()) document.getElementById("sammelan").hidden = true;
 </script>
 </body>
 </html>
